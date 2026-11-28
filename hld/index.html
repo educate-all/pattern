@@ -53,6 +53,7 @@
     <main id="main-content" class="guide-main" tabindex="-1"></main>
   </div>
   <script src="../assets/site.js"></script>
+  <script src="../assets/hld-diagrams.js"></script>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg border border-slate-700 dark:border-slate-300 opacity-0 pointer-events-none transform translate-y-2 transition-all duration-200">
@@ -75,19 +76,6 @@
         category: 'Data & Storage',
         shortDesc: 'Minimizing key movement during cluster scaling and mitigating hot shards.',
         coreIdea: 'Map both storage nodes and data keys onto the same circular hash space (0 to 2^32 - 1). A key is owned by the first node clockwise. Adding or removing a node only remaps O(K/N) keys (its immediate predecessor\'s range) instead of reshuffling nearly 100% of keys as in hash(k) % N.',
-        diagram: `                    [Node A - v0] (0°)
-                       /        \\
-          Key_3 --->  /          \\  <--- Key_1 (lands on Node B)
-                     |    HASH    |
-   [Node C - v1]     |    RING    |     [Node B - v0] (90°)
-      (270°)         | (0..2^32-1)|
-                      \\          /  <--- Key_2 (lands on Node C)
-                       \\        /
-                    [Node C - v0] (180°)
-
-  * Virtual Nodes (100-200 per machine) scatter each physical node around the ring.
-  * Replication: Walk clockwise to the next R distinct physical nodes (different AZs).
-  * Node Join/Leave: Only steals/hands off O(K/N) keys from immediate neighbors.`,
         mechanics: [
           'Hash Placement: Hash both physical node IDs (with virtual node suffixes like "NodeA#0..149") and incoming data keys using a fast uniform hash (MurmurHash3 / xxHash) onto a 32-bit or 128-bit ring.',
           'Routing Lookup: Coordinators maintain a sorted array / balanced BST of vnode positions. Routing a key is a binary search O(log V) for the first vnode >= hash(key) (wrapping around to index 0).',
@@ -132,16 +120,6 @@
             constraints: '99.99% availability, p99 latency < 10ms, multi-AZ fault tolerance.',
             scaleNumbers: '1M QPS • 100TB Data • N=3 Replicas (W=2, R=2) • ~150 vnodes/host',
             coreIdea: 'Combine a Consistent Hashing Ring (with vnodes) for partitioning, Sloppy Quorum (W + R > N) for tunable consistency, Vector Clocks / LWW for conflict resolution, and Gossip Protocol for decentralized membership.',
-            diagram: `Client ---> [Coordinator Node]
-                    |
-       +------------+------------+ (Quorum W=2, R=2, N=3)
-       v            v            v
-  [Node A: AZ1] [Node B: AZ2] [Node C: AZ3]
-   (Primary)     (Replica 1)   (Replica 2)
-       |            |            |
-   [WAL + LSM]  [WAL + LSM]  [Hinted Handoff if Down]
-       \\___________/____________/
-        Async Anti-Entropy (Merkle Trees) & Gossip`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: AP-leaning (tunable to CP via W+R>N) | Anti-entropy via Merkle Trees',
             solution: `1. PARTITIONING & ROUTING:
@@ -173,17 +151,6 @@
             constraints: 'Must preserve acceptable read latency and eventual accuracy without manual resharding.',
             scaleNumbers: '500k RPS on 1 celebrity key • 16 salted write shards • 2s L1 TTL',
             coreIdea: 'Consistent hashing distributes keys uniformly, NOT traffic uniformly. Break the 1-to-1 mapping between a hot key and a single shard using Write Sharding (Key Salting) for writes, and Multi-Tier Caching / Request Coalescing (Singleflight) for reads.',
-            diagram: `WRITE PATH (Salting):
-  500k Likes/s -> [Proxy: Hot Key Detected]
-                     |---> Shard 1 ("post_99#0")
-                     |---> Shard 2 ("post_99#1")
-                     +---> Shard M ("post_99#15")
-                                |
-                   [Async Rollup Worker (every 1s)]
-                                v
-READ PATH:         [L2 Cache: "post_99_total"]
-                                |
-  1M Reads/s -> [L1 In-Proc Cache (2s TTL) + Singleflight]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Scatter-gather read overhead vs. eliminating single-shard write bottlenecks',
             solution: `1. HOT-KEY DETECTION:
@@ -210,15 +177,6 @@ READ PATH:         [L2 Cache: "post_99_total"]
             constraints: 'Zero downtime, strong consistency during cutover.',
             scaleNumbers: '10TB Shard Split • < 50ms Cutover Pause • Throttled 100MB/s Backfill',
             coreIdea: 'Use Dual-Write / WAL Tailing + Throttled Snapshot Backfill + Atomic Cutover (with a fencing epoch). Never switch routing before the target shard is caught up and checksum-verified.',
-            diagram: `Phase 1-3 (Copy & Catch-up):
-  Writes -> [Router] -> [Old Shard] ===(WAL/CDC Stream)===> [New Shard]
-                             \\----(Throttled Snapshot)---->/
-
-Phase 4 (Atomic Cutover ~20ms):
-  1. Verify Merkle Checksum (Old == New)
-  2. Pause writes / Fence Old Shard Epoch in etcd
-  3. Drain final WAL tail -> Flip Routing Table
-  4. Writes -> [Router] -> [New Shard]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Temporary 2x write amplification & network bandwidth throttling',
             solution: `1. PREPARE (Add New Shard as Learner):
@@ -248,15 +206,6 @@ Phase 4 (Atomic Cutover ~20ms):
             constraints: 'Unbounded channel history, p99 read < 15ms, survive viral channel read storms.',
             scaleNumbers: 'Trillions of messages • 10-day time buckets • 100k concurrent readers/channel',
             coreIdea: 'Partitioning by channel_id alone creates unbounded mega-partitions that break LSM compaction. Use a Composite Partition Key (channel_id, bucket_10_days) to bound partition size, and place a Request-Coalescing Data Service (Rust) in front of ScyllaDB so 10,000 concurrent reads of the same channel trigger only 1 DB query.',
-            diagram: `10,000 Users open #announcements
-       |
-       v (Consistent Hash by channel_id)
-[Rust Data Service Node] <--- Coalesces 10k identical reads into 1!
-       |
-       v (Single Query)
-[ScyllaDB Cluster]
-  Partition Key: (channel_id, bucket_id)  <-- Bounded ~100MB partitions
-  Clustering Key: message_id DESC         <-- Snowflake ID (time-ordered)`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Multi-bucket query when scrolling back > 10 days vs. bounded O(1) partition compaction',
             solution: `1. BOUNDED COMPOSITE PARTITION KEY:
@@ -287,19 +236,6 @@ Phase 4 (Atomic Cutover ~20ms):
         category: 'Data & Storage',
         shortDesc: 'CDN/L1/L2 hierarchies, stampede defense, and hybrid fan-out architectures.',
         coreIdea: 'Absorb 95-99% of read traffic before it reaches persistent storage by layering Edge CDNs, local in-process L1 caches, and distributed L2 clusters (Redis/Memcached). The hardest problems are not cache hits—they are cache invalidation races, cold-start storms, and hot-key stampedes.',
-        diagram: `Client -> [Edge CDN (Static/Media)] -> [API Gateway]
-                                              |
-                                    [App Server + L1 LRU]
-                                    (Sub-ms, Singleflight)
-                                              | (Miss)
-                                              v
-                                    [L2 Distributed Cache]
-                                     (Redis / Memcached)
-                                              | (Miss + Lease Token)
-                                              v
-                                      [Primary / Read DB]
-                                              |
-                            (Async CDC Binlog -> Invalidate L2)`,
         mechanics: [
           'Tiered Read Absorption: Edge CDN absorbs static/media assets; L1 in-process cache absorbs ultra-hot keys (2-5s TTL) without network hops; L2 distributed Redis/Memcached holds the large working set.',
           'Stampede Defense: Combine Jittered TTLs, Singleflight (in-flight coalescing), Soft-TTL (serve stale while refreshing asynchronously), and Memcache Leases.',
@@ -344,19 +280,6 @@ Phase 4 (Atomic Cutover ~20ms):
             constraints: 'Timeline load p99 < 150ms, post visibility < 5s, tolerate celebrity burst traffic.',
             scaleNumbers: '500M DAU • 5k Posts/sec • 500k Timeline Reads/sec • 800 IDs/user in Redis',
             coreIdea: 'Pure Fan-out-on-Write breaks for celebrities (writing to 50M Redis lists takes minutes). Pure Fan-out-on-Read is too slow for users following 1,000 people. Use Hybrid Fan-Out: push normal users\' posts to followers\' precomputed Redis timelines, and pull/merge celebrity posts on-the-fly at read time.',
-            diagram: `WRITE PATH:
-  Author -> [Post Service] -> [Post DB] + [Kafka]
-                                             |
-                      +----------------------+----------------------+
-                      | (Followers <= 50k)                          | (Celebrity > 50k)
-                      v                                             v
-             [Fan-Out Workers]                              [Skip Fan-Out]
-             LPUSH to active followers'                     Append to Celebrity
-             [Redis Timeline Cache]                         [Author Cache]
-                      \\                                            /
-READ PATH:             +---------> [K-Way Merge & ML Rank] <------+
-                                              |
-                                  [Hydrate Post Bodies] -> User`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Read-time merge complexity for celebrities vs. eliminating 50M-write amplification',
             solution: `1. WRITE PATH (Post Creation):
@@ -386,12 +309,6 @@ READ PATH:             +---------> [K-Way Merge & ML Rank] <------+
             constraints: 'Must maintain sub-10ms latency during expiration and protect DB from > 50 concurrent recomputes.',
             scaleNumbers: '200k RPS on 1 SKU • Soft TTL 5m / Hard TTL 15m • <= 1 DB query/node',
             coreIdea: 'Eliminate synchronized misses using a combination of Jittered TTLs, Background Soft-TTL Refresh (serve stale-while-revalidate), and In-Flight Request Coalescing (Singleflight) at the application/proxy tier.',
-            diagram: `200k RPS -> [App Nodes (Singleflight Coalescing)]
-                 |
-                 v (Soft TTL Expired, Hard TTL Valid)
-            [Redis Value: {data, soft_exp, hard_exp}]
-                 |--> Immediately return stale data (< 2ms) to 199,999 callers
-                 |--> 1 Background Worker acquires refresh lock -> Queries DB -> Updates Redis`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Serving slightly stale data for milliseconds during refresh vs. zero DB meltdowns',
             solution: `1. STALE-WHILE-REVALIDATE (Soft vs Hard TTL):
@@ -420,13 +337,6 @@ READ PATH:             +---------> [K-Way Merge & ML Rank] <------+
             constraints: 'Eventual consistency < 1s cross-region, strong read-your-writes in primary region.',
             scaleNumbers: 'Billions of RPS • 64-bit Lease Tokens • Async Binlog Invalidation',
             coreIdea: 'Adopt Facebook\'s Memcache architecture: use Lease Tokens to prevent stale sets and thundering herds, Regional Pools to isolate workloads, and Mcrouter + DB Replication Tailers (CDC) to invalidate remote caches only AFTER the local DB replica catches up.',
-            diagram: `US-East (Primary)                         EU-West (Secondary)
-  [Write] -> [Primary DB] ==(Binlog Repl)==> [EU Read Replica]
-                 |                                  |
-         [Invalidate US Cache]             [McSqueal CDC Tailer]
-                                                    | (Only AFTER replica applies!)
-                                                    v
-                                           [Invalidate EU Memcache]`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Invalidate remote caches via replica binlog tailing, never before replica sync',
             solution: `1. LEASE TOKENS (Stale-Set & Stampede Prevention):
@@ -453,14 +363,6 @@ READ PATH:             +---------> [K-Way Merge & ML Rank] <------+
             constraints: 'Homepage p99 < 100ms, 100+ Tbps peak video egress, survive AWS AZ failures.',
             scaleNumbers: '280M Users • 100+ Tbps Video Egress • 10k+ ISP Edge Appliances',
             coreIdea: 'Split the architecture strictly into a Control Plane (AWS microservices + EVCache multi-AZ Memcached for personalized metadata) and a Data Plane (Open Connect CDN appliances embedded directly inside local ISPs, pre-positioned off-peak at night).',
-            diagram: `CONTROL PLANE (AWS Regions):
-  User -> [Zuul Gateway] -> [Personalization Svc] -> [EVCache (Multi-AZ Replicas)]
-
-DATA PLANE (Video Bytes - 99% of Bandwidth):
-  User -> [Local ISP Open Connect Appliance (OCA)]  <-- 1-hop away!
-                 ^
-                 | (Pre-filled overnight off-peak from S3 Origin)
-          [Netflix Origin / Encoding Pipeline]`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Decouple dynamic metadata caching (RAM/EVCache) from immutable media caching (ISP NVMe CDN)',
             solution: `1. METADATA CACHING (EVCache):
@@ -490,18 +392,6 @@ DATA PLANE (Video Bytes - 99% of Bandwidth):
         category: 'Data & Storage',
         shortDesc: 'LSM vs B+Trees, geospatial indexing (H3/QuadTree), and distributed inverted indices.',
         coreIdea: 'Database performance is dictated by disk I/O patterns and index structures. B+Trees optimize for fast point/range reads with in-place updates; LSM-Trees convert random writes into sequential append-only logs (WAL + MemTable + SSTables) for massive write throughput; Inverted and Spatial Indices restructure multidimensional data into fast 1D lookups.',
-        diagram: `LSM-TREE (Write-Optimized: Cassandra/RocksDB):
-  Write -> [WAL (Disk Append)] + [MemTable (RAM RB-Tree)]
-                                        | (Flush when full)
-                                        v
-           [L0 SSTables] -> [Compaction] -> [L1..LN SSTables]
-           (Bloom Filters in RAM skip SSTables on point reads!)
-
-SPATIAL INDEX (Uber H3 / Geohash):         SEARCH (Document-Partitioned):
-   (lat, lng) -> H3 Hex Cell ID              Query -> [Coordinator]
-   Nearby = Cell + 6 Neighbor Hexes                  /     |     \\
-                                                [Shard1][Shard2][Shard3]
-                                                (Local Inverted Index)`,
         mechanics: [
           'B+Tree vs LSM-Tree: B+Trees modify 4KB–16KB pages in-place (great read predictability, slower random writes). LSM-Trees append sequentially to WAL + MemTable and compact immutable SSTables in the background (10x write throughput, occasional compaction latency spikes).',
           'Geospatial Projection: Collapse 2D (lat, lng) coordinates into a 1D space-filling curve (Geohash / S2 / Uber H3). Nearby points share cell IDs or immediate neighbor cells, turning 2D distance scans into O(1) hash lookups.',
@@ -546,17 +436,6 @@ SPATIAL INDEX (Uber H3 / Geohash):         SEARCH (Document-Partitioned):
             constraints: 'Location freshness < 5s, nearby query p99 < 50ms, handle dense cities (NYC/Bengaluru) vs rural areas.',
             scaleNumbers: '5M Drivers • 1.25M GPS Pings/sec • ~500MB RAM Globally • H3 Res-8 (~0.7km²)',
             coreIdea: 'Driver locations are ephemeral and write-heavy—never write GPS pings to a disk-based B+Tree SQL DB. Partition the globe into Uber H3 Hexagonal Cells and maintain an in-memory Geospatial Index (sharded by City/Region + H3 cell) with TTL expiration.',
-            diagram: `5M Drivers (GPS every 4s) ---> [Location Ingestion Gateway]
-                                           | (lat, lng -> H3 Cell ID)
-                                           v
-                              [Sharded In-Memory Location Ring]
-                              Key: H3_Cell -> Set{driver_id, ts} (15s TTL)
-                                           ^
-                                           | (Query Cell + 6/18 Neighbors)
-Rider Request ---> [Dispatch / Matching Engine] ---> [ETA Routing (OSRM)]
-                                           |
-                                           v (Short-lived Lease Lock)
-                                    [Matched Driver]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Ephemeral in-memory state (rebuilt in 4s from pings) vs. zero disk I/O bottleneck',
             solution: `1. SPATIAL INDEXING (Uber H3 Hexagons):
@@ -585,12 +464,6 @@ Rider Request ---> [Dispatch / Matching Engine] ---> [ETA Routing (OSRM)]
             constraints: 'High write throughput, 10x+ storage compression, sub-second dashboard rendering.',
             scaleNumbers: '50M Points/sec • ~1.37 Bytes/point (Gorilla) • 2h In-Memory Chunks -> S3',
             coreIdea: 'Exploit time-series locality: append-only writes partitioned by time blocks (e.g., 2-hour chunks), Gorilla delta-of-delta + XOR floating-point compression (~1.37 bytes/sample), Inverted Index on label pairs, and tiered downsampling (Rollups) to Object Storage (S3).',
-            diagram: `Agents (50M pts/s) -> [Distributor] -> [Ingestors (WAL + RAM 2h Blocks)]
-                                                   | (Flush & Gorilla Compress)
-                                                   v
-                                          [S3 Object Storage] <--- [Compactor: 5m/1h Rollups]
-                                                   ^
-Dashboard Query -> [Query Gateway] ----------------+ (S3 Historical + Ingestor Live RAM)`,
             solutionType: 'architecture',
             complexity: 'Key Pitfall: High-Cardinality labels (e.g., user_id as a tag) explode the inverted index RAM',
             solution: `1. WRITE PATH & STORAGE ENGINE (TSDB):
@@ -619,13 +492,6 @@ Dashboard Query -> [Query Gateway] ----------------+ (S3 Historical + Ingestor L
             constraints: 'Search p99 < 150ms, 50k QPS, zero downtime during index rebuilds.',
             scaleNumbers: '1B Docs • 50k QPS • p99 < 150ms • 1s Lucene Segment Refresh',
             coreIdea: 'Use Document-Partitioned Sharding (each shard holds a subset of documents and its own local Inverted Index) with a Two-Phase Scatter-Gather query protocol (Query-Then-Fetch) and multi-stage ranking (L1 BM25 -> L2 ML Reranker).',
-            diagram: `Query -> [Search Coordinator]
-           |  Phase 1 (Scatter): Send query to all K shards -> Return Top-N (doc_id, score)
-           v
-      [Shard 1]  [Shard 2]  ...  [Shard K]  (Hedged Request if replica > 30ms)
-           |
-           v  Phase 2 (Fetch): Merge global Top-100 -> Fetch full docs for Top-100 ONLY
-      [ML / Neural Reranker] -> Return Top-20 to Client`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Scatter-gather hits all shards (tail-latency amplification) vs. fast NRT indexing',
             solution: `1. PARTITIONING STRATEGY:
@@ -653,15 +519,6 @@ Dashboard Query -> [Query Gateway] ----------------+ (S3 Historical + Ingestor L
             constraints: 'Read-heavy (100k QPS), rare updates (100/sec), p99 < 80ms.',
             scaleNumbers: '200M POIs • 100k Read QPS • ~15GB QuadTree Index in RAM',
             coreIdea: 'Unlike moving Uber drivers, POIs are mostly static and highly uneven in density. A QuadTree (or Google S2) dynamically subdivides dense cities into tiny cells while keeping sparse rural areas in large cells—so a single tree traversal adapts to density automatically without guessing grid resolutions.',
-            diagram: `              [Root: World]
-             /   |     |   \\
-          [NW] [NE]  [SW]  [SE]
-                |
-         (Dense City: Split until <= 500 POIs/leaf)
-           /   |   |   \\
-       [L1]  [L2] [L3] [L4] ---> Doubly-Linked Leaf Nodes (fast neighbor scan)
-                                     |
-  User Query (lat, lng, radius) -> [Read-Only QuadTree Replicas] -> [Hydrate from Redis/DB]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: QuadTree excels for static uneven density; slower to mutate than H3/Geohash',
             solution: `1. ADAPTIVE SPATIAL INDEX (QuadTree):
@@ -692,18 +549,6 @@ Dashboard Query -> [Query Gateway] ----------------+ (S3 Historical + Ingestor L
         category: 'Data & Storage',
         shortDesc: 'Transactional Outbox, Change Data Capture, and decoupling read/write models.',
         coreIdea: 'Decouple write-optimized transactional databases from read-optimized views (Elasticsearch, Redis, Analytics) using immutable event streams. Never dual-write to a DB and Kafka directly (partial failure risk); instead use the Transactional Outbox + Change Data Capture (CDC) to guarantee atomic event publishing.',
-        diagram: `COMMAND (WRITE) SIDE:
-  Client -> [Order Service] -> [Postgres: Single ACID Tx]
-                                 |-- INSERT INTO orders
-                                 |-- INSERT INTO outbox
-                                         | (WAL Replication Slot)
-                                         v
-                                 [Debezium CDC] ---> [Kafka Event Bus]
-                                                           |
-                                      +--------------------+--------------------+
-                                      v                                         v
-QUERY (READ) SIDE:          [Elasticsearch Sync]                       [Redis / Analytics]
-                             (Full-Text Search)                         (Fast Read Views)`,
         mechanics: [
           'Transactional Outbox: Write both the domain state mutation and the outbound event row inside ONE local ACID transaction, completely eliminating dual-write partial failures.',
           'CDC Relay (Debezium): Tails the database Write-Ahead Log (WAL/binlog) in real time with sub-100ms lag and publishes outbox rows to Kafka keyed by aggregate_id.',
@@ -748,17 +593,6 @@ QUERY (READ) SIDE:          [Elasticsearch Sync]                       [Redis / 
             constraints: 'Must guarantee 100% consistency between DB state and Kafka events.',
             scaleNumbers: '20k Orders/sec • < 100ms CDC Lag • 0% Ghost Orders',
             coreIdea: 'Insert the domain record (orders) AND the event payload (outbox table) within the SAME local ACID database transaction. A Change Data Capture (CDC) connector (e.g., Debezium) tails the Postgres WAL (Write-Ahead Log) and publishes outbox rows to Kafka reliably.',
-            diagram: `App -> BEGIN TX
-         INSERT INTO orders (...)
-         INSERT INTO outbox (event_id, payload)
-       COMMIT TX
-          |
-          v (Append-Only WAL)
-    [Debezium CDC] --(At-Least-Once)--> [Kafka Topic]
-                                              |
-                                              v
-                                   [Idempotent Consumer]
-                                   (Dedup by event_id)`,
             solutionType: 'architecture',
             complexity: 'Guarantee: Atomic DB + Event publish | Overhead: Minimal (WAL tailing avoids DB polling)',
             solution: `1. ATOMIC WRITE (Single DB Transaction):
@@ -787,15 +621,6 @@ QUERY (READ) SIDE:          [Elasticsearch Sync]                       [Redis / 
             constraints: 'Search latency < 50ms, price/inventory updates reflected within 2 seconds.',
             scaleNumbers: '100M SKUs • 200k Search QPS • < 2s Sync Lag • ACID Checkout',
             coreIdea: 'Apply CQRS: Keep the Write Model normalized in a sharded OLTP DB (Postgres/MySQL) for ACID inventory updates. Stream mutations via CDC -> Kafka -> Enrichment Workers -> Elasticsearch (Read Model) optimized for inverted-index faceted search.',
-            diagram: `Merchant -> [Catalog/Inv Service] -> [Sharded Postgres (Write Model)]
-                                                    | (Debezium CDC)
-                                                    v
-                                         [Kafka + Flink Joiner]
-                                         (Denormalize SKU+Price+Stock)
-                                                    |
-                                                    v
-Shopper Browse (200k QPS) -> [Elasticsearch Read Model]
-Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock!)]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Eventual consistency (1-2s lag) for 100x faster read queries & independent scaling',
             solution: `1. COMMAND (WRITE) SIDE:
@@ -823,11 +648,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Services have separate databases; no distributed XA transactions.',
             scaleNumbers: '3 Microservices • Eventual Consistency • Idempotent Compensations',
             coreIdea: 'Use an Orchestrated Saga: a durable state machine (e.g., Temporal or a dedicated Orchestrator service) executes local transactions sequentially and triggers Compensating Transactions (e.g., CancelFlight) in reverse order if any step fails.',
-            diagram: `[Saga Orchestrator]
-   |-- 1. ReserveFlight (PENDING)  ---> [Flight Svc] (OK)
-   |-- 2. ReserveHotel  (PENDING)  ---> [Hotel Svc]  (FAIL: Sold Out!)
-   |
-   |-- COMPENSATE: CancelFlight    ---> [Flight Svc] (Idempotent Retry until OK)`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Semantic rollback (compensations) instead of ACID isolation; must handle dirty reads',
             solution: `1. FORWARD EXECUTION (Orchestrator State Machine):
@@ -855,12 +675,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: '50k active orders/min peak, strict valid state transitions, independent fan-out to 3 apps.',
             scaleNumbers: '50k Orders/min • 3 Independent Client Apps • Sub-second State Fan-Out',
             coreIdea: 'Model Order Management as a single authoritative Event-Driven Finite State Machine (FSM) backed by Transactional Outbox + Kafka. Downstream domains (Restaurant Tablet, Driver Dispatch, Customer Push/WS, Billing) subscribe to state-change events independently without coupling to the Order Service.',
-            diagram: `Customer -> [Order FSM Service] -> [Order DB + Outbox]
-                                          | (CDC -> Kafka: order_events)
-              +---------------------------+---------------------------+
-              v                           v                           v
-      [Restaurant Svc]            [Dispatch/Driver Svc]       [Notification / WS]
-     (Accept/Prep Order)         (Match & Track Courier)      (Live Customer Map)`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Strict FSM transition table prevents illegal out-of-order races (e.g., Cancel after PickedUp)',
             solution: `1. AUTHORITATIVE FINITE STATE MACHINE (FSM):
@@ -891,16 +705,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
         category: 'Resilience & Scale',
         shortDesc: 'Protecting distributed systems from overload, retry storms, and cascading failures.',
         coreIdea: 'Rate Limiting enforces fairness/quotas per tenant at the edge (Token Bucket / Sliding Window). Load Shedding protects a service\'s own survival by dropping low-priority work when saturation hits (LIFO queues, CoDel). Backpressure propagates slowness upstream so producers slow down instead of OOMing queues.',
-        diagram: `Client Traffic (Spiky / Retry Storm)
-      |
-      v
-[Edge API Gateway: Rate Limiter]  <-- Local Token Batch + Async Redis Lua Sync
-      | (429 Too Many Requests + Retry-After)
-      v
-[Service Mesh: Load Shedder]      <-- Priority Tiers (P0 > P1 > P2) + LIFO CoDel Queue
-      | (Drop P2 first; Deadline Propagation)
-      v
-[Worker / Consumer] <---(Pull-Based Backpressure)--- [Kafka Durable Shock Absorber]`,
         mechanics: [
           'Two-Tier Edge Rate Limiting: Edge gateways enforce local in-memory Token Buckets for < 1ms latency and asynchronously lease token batches from regional Redis using atomic Lua scripts.',
           'Priority Load Shedding: Tag every request with criticality (P0 Checkout, P1 Browse, P2 Recommendations). Under saturation, shed P2/P1 first using Adaptive Concurrency Limits (AIMD / Little\'s Law).',
@@ -945,13 +749,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: '10M RPS globally, fail-open on Redis outage, minimal cross-region chatter.',
             scaleNumbers: '10M RPS • < 2ms p99 Overhead • Local Batch Lease (100 tokens) • Fail-Open',
             coreIdea: 'Use a Hybrid Two-Tier architecture: Edge API Gateways enforce local Token Buckets in-memory for sub-millisecond decisions, while periodically syncing deltas (or leasing token batches) with a regional Redis cluster using atomic Lua scripts.',
-            diagram: `Client -> [Envoy / API Gateway (Local Token Bucket)]
-                  |  (99% decisions in < 0.1ms RAM)
-                  |
-                  +--(Batch Lease / 100ms Async Sync)--> [Regional Redis + Lua Script]
-                                                               | (Async CRDT / Gossip)
-                                                               v
-                                                        [Other Regions]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Slight quota overshoot (~1-2% during bursts) for 100x lower latency & Redis load',
             solution: `1. ALGORITHM: Token Bucket (supports bursts) or Sliding Window Counter (low memory, smooths boundary spikes).
@@ -980,13 +777,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Must recover automatically once downstream stabilizes.',
             scaleNumbers: 'Retry Budget <= 10% • Full Jitter Backoff • P0/P1/P2 Priority Shedding',
             coreIdea: 'Combine four layers of defense: (1) Adaptive Concurrency Limits (Little\'s Law / AIMD) at the server, (2) Priority-based Load Shedding with LIFO queues, (3) Circuit Breakers + Retry Budgets at the client, and (4) Deadline Propagation.',
-            diagram: `[Client: Retry Budget <= 10% + Full Jitter + Circuit Breaker]
-      | (Header: gRPC-Timeout = 400ms remaining)
-      v
-[Server: Adaptive Concurrency Limiter (AIMD)]
-      |-- Priority P0 (Checkout): Admit
-      |-- Priority P2 (Recs):     Shed (503) when queue > 20ms
-      |-- Queue Policy:           LIFO + CoDel (Drop expired deadlines)`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Fail fast on stale requests; never process work whose caller already timed out',
             solution: `1. CLIENT-SIDE DEFENSES:
@@ -1014,13 +804,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Zero data loss, bounded memory usage.',
             scaleNumbers: '500k Events/sec • Bounded Disk Buffer (Kafka) • Zero Heap OOMs',
             coreIdea: 'Decouple producers and consumers with a durable, bounded log (Kafka) for shock absorption, and use pull-based consumption (reactive streams / credit-based flow control) so consumers only fetch what they can commit.',
-            diagram: `Producers (500k/s) ---> [Kafka Partitioned Log (Disk Shock Absorber)]
-                                          | (Pull-based: max.poll.records)
-                                          v
-                                [Consumer Workers] ---(Pause/Resume)--> [Elasticsearch Sink]
-                                          | (Poison Pill)
-                                          v
-                                  [Dead Letter Queue]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Increased end-to-end lag during spikes vs. guaranteed stability & zero OOMs',
             solution: `1. DURABLE BUFFERING (Kafka):
@@ -1048,18 +831,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Fair FIFO admission, zero bot scalping, backend DB capped at 5k TPS.',
             scaleNumbers: '10M Concurrent Users -> Edge Waiting Room -> 5k TPS Drip to Checkout',
             coreIdea: 'Never let 10M users hit your origin servers. Terminate traffic at a CDN Edge Virtual Waiting Room (Cloudflare Workers / Edge Queue) that assigns signed, FIFO Queue Position Tokens and drips only 5,000 verified users/sec into the Origin Checkout stack.',
-            diagram: `10M Fans @ 10:00 AM
-       |
-       v
-[CDN Edge Waiting Room (Bot Check + Turnstile)]
-  |-- Assigns monotonic Queue Number (Redis INCR / Edge Queue)
-  |-- Polls static CDN JSON: {"now_serving": 45000} (Zero Origin Load!)
-       |
-       v (When queue_num <= now_serving: Issue 10-min Signed Admission JWT)
-[Origin Checkout Gateway] (Verifies JWT locally; Capped at 5k TPS)
-       |
-       v
-[Seat Reservation DB]`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Turn 10M dynamic DB reads into static CDN polling + signed cryptographic admission passes',
             solution: `1. EDGE TERMINATION & BOT DEFENSE:
@@ -1089,15 +860,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
         category: 'Resilience & Scale',
         shortDesc: 'Global low-latency routing, cell-based blast radius isolation, and conflict resolution.',
         coreIdea: 'Surviving a full cloud region outage requires running independent regional stacks with GeoDNS/Anycast routing, asynchronous or quorum-based cross-region replication, and strict Blast Radius Isolation (Cell-Based Architecture). The core tension is Speed of Light latency vs. Strong Consistency.',
-        diagram: `                   [Global Anycast / GeoDNS]
-                    /                     \\
-                   v                       v
-        [US-East Region]               [EU-West Region]
-        |  [Cell Router]               |  [Cell Router]
-        |   /         \\                |   /         \\
-        | [Cell 1]  [Cell 2]           | [Cell 3]  [Cell 4]
-        | (Compute+Cache+DB)           | (Compute+Cache+DB)
-        +------- Async / Spanner Cross-Region Repl -------+`,
         mechanics: [
           'Global Routing: Anycast BGP or Latency-Based GeoDNS steers users to the nearest healthy region; health checks drain unhealthy regions automatically.',
           'Data Topology Choice: Choose between Home-Region Pinning (strong consistency per user, cross-region write only when traveling), Active-Active Async (low latency, needs CRDT/conflict resolution), or Global Consensus (Spanner/CockroachDB, ~100ms write RTT).',
@@ -1142,12 +904,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Must survive full AWS region loss; password changes/token revocations must propagate quickly.',
             scaleNumbers: '1B Users • < 50ms Auth Check • 15m RS256 JWT • Home-Region Pinning',
             coreIdea: 'Use Home-Region Pinning for strongly consistent writes (e.g., password/email changes) paired with Active-Active local read replicas for reads. For token verification, use short-lived asymmetrically signed JWTs (RS256) verified locally at the edge + a globally replicated Revocation Bloom Filter / Redis list.',
-            diagram: `User (EU) -> [Edge PoP: Verify RS256 JWT Locally (0ms DB)]
-                 |-- Read Profile -> [EU Local Read Replica (< 10ms)]
-                 |-- Change Password -> [Home Region (EU-West Primary)]
-                                              | (Replicate Revocation)
-                                              v
-                                     [Global Revocation Stream]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Cross-region write RTT only when a traveling user mutates profile; local reads everywhere',
             solution: `1. GLOBAL TRAFFIC ROUTING:
@@ -1176,12 +932,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Independent scaling, zero shared mutable state between cells, seamless tenant migration.',
             scaleNumbers: '100 Cells • 1% Max Blast Radius • Shared-Nothing Stack per Cell',
             coreIdea: 'Partition the fleet into self-contained, fixed-size Cells (each with its own compute, cache, queue, and DB shard). Place an ultra-thin, statically stable Cell Router at the edge that maps tenant_id -> cell_id with zero complex business logic.',
-            diagram: `Traffic -> [Thin Cell Router (Static Local Tenant->Cell Map)]
-               |                    |                    |
-               v                    v                    v
-         [Cell 0: Canary]      [Cell 1: 1%]  ...   [Cell 99: 1%]
-         (App+Redis+DB)        (App+Redis+DB)      (App+Redis+DB)
-         * Zero cross-cell network calls or shared queues!`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Higher operational/deployment orchestration overhead vs. mathematically bounded blast radius',
             solution: `1. CELL BOUNDARY (Shared-Nothing):
@@ -1209,13 +959,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Strict legal compliance for PII at rest and in logs/backups; low latency for cross-region teams.',
             scaleNumbers: 'Regional PII Vaults • Opaque Global UUIDs • Zero Cross-Border PII Disk Writes',
             coreIdea: 'Separate Global Non-PII Metadata (opaque UUIDs, routing tables) from Regional PII Vaults (names, emails, message bodies). Resolve PII via regional tokenization/hydration at the edge.',
-            diagram: `US User views EU Workspace:
-  [US Edge] --(mTLS Proxy)--> [EU Cell: PII Vault + Msg DB]
-                                    | (Hydrate in RAM only)
-  [US Edge] <--(No US Disk Cache)---+
-       |
-       v
-    US User Browser`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Extra hydration hop for cross-region collaborators vs. strict regulatory compliance',
             solution: `1. DATA CLASSIFICATION & TOKENIZATION:
@@ -1241,11 +984,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'RTO < 7 mins, zero data loss of viewing bookmarks, prevent secondary region overload.',
             scaleNumbers: '3 Active Regions • Async Cassandra Multi-Region • < 7m Full Evacuation',
             coreIdea: 'Run Active-Active across 3 regions with asynchronous Cassandra/EVCache replication and pre-allocated N+1 failover capacity. Use an L7 Edge Proxy (Zuul) to instantly re-route misdirected traffic (bypassing slow ISP DNS caching) while gracefully shedding non-essential features (e.g., personalized recs -> static trending fallback).',
-            diagram: `US-East Dies!
-  1. Route 53 GeoDNS flips US-East -> US-West / EU-West
-  2. Sticky ISP clients still hitting US-East Edge -> [Zuul L7 Proxy] forwards to US-West!
-  3. [US-West]: Sheds P2 (Recs) -> Keeps P0 (Playback + Bookmarks) @ 100%
-  4. [Cassandra Async Multi-Region]: Already holds user bookmarks (Eventual < 1s)`,
             solutionType: 'architecture',
             complexity: 'Key Insight: DNS failover is too slow alone; combine GeoDNS + L7 Zuul Proxying + Graceful Degradation',
             solution: `1. ASYNC MULTI-REGION DATA (Cassandra):
@@ -1277,18 +1015,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
         category: 'Resilience & Scale',
         shortDesc: 'Partitioned logs, event-time watermarks, windowed aggregations, and Kappa architecture.',
         coreIdea: 'Treat unbounded data as a continuous, replayable append-only log (Kafka/Pulsar) and compute stateful aggregations in real time (Flink/Kafka Streams). Handle out-of-order and late-arriving mobile events using Event-Time Watermarks rather than fragile server processing time.',
-        diagram: `Mobile/Edge Events (Out-of-Order)
-       |
-       v
-[Kafka Partitioned Log] ===(Raw Archive)===> [S3 Parquet (Reconciliation)]
-       |
-       v
-[Apache Flink Cluster (Embedded RocksDB State + S3 Checkpoints)]
-  |-- Stage 1: Salted Local Window (Event-Time Watermarks)
-  |-- Stage 2: Global Merge Window (+ Late-Data Side Output)
-       |
-       v (Idempotent Upsert)
-[OLAP / Online Store (ClickHouse / Pinot / Redis)]`,
         mechanics: [
           'Event Time vs Processing Time: Always aggregate by the timestamp embedded in the event (Event Time). Track progress with Watermarks ("no more events older than T expected") + Allowed Lateness + Side Outputs for stragglers.',
           'Distributed Checkpointing (Chandy-Lamport): Flink injects lightweight barrier markers into the stream; operators asynchronously snapshot embedded RocksDB state to S3 for exact recovery without stopping processing.',
@@ -1333,14 +1059,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: 'Zero double-billing on retries, handle late-arriving mobile clicks up to 1 hour, survive worker crashes.',
             scaleNumbers: '2M Clicks/sec • < 10s Dashboard Lag • 24h Dedup State • Exact Billing Audit',
             coreIdea: 'Use a partitioned Kafka ingestion log feeding Apache Flink for stateful 1-minute Event-Time tumbling windows with RocksDB state + Chandy-Lamport checkpoints, paired with click_id deduplication and a daily immutable Reconciliation Batch job for financial auditing.',
-            diagram: `2M Clicks/s -> [Edge Validator] -> [Kafka (by ad_id)] ===> [S3 Raw Parquet]
-                                          |                       | (Daily Audit)
-                                          v                       v
-                               [Flink: Dedup + 2-Stage Window]  [Spark Recon]
-                               (RocksDB + Watermarks + SideOut)   |
-                                          | (Idempotent Upsert)   |
-                                          v                       v
-                                   [ClickHouse / Pinot]    [Billing Ledger]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Speed (10s Flink stream) + Accuracy (hourly/daily audit reconciliation over raw S3 log)',
             solution: `1. INGESTION & DEDUPLICATION:
@@ -1368,11 +1086,6 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
             constraints: '50k TPS peak, p99 < 100ms end-to-end, fail-safe fallback if ML service degrades.',
             scaleNumbers: '50k TPS • p99 < 100ms Budget (5ms Feature + 20ms ML) • Shadow Mode',
             coreIdea: 'Decouple Streaming Feature Computation (Flink continuously updating sliding-window counters into a low-latency Online Feature Store like Redis/DynamoDB) from Synchronous Online Inference (stateless Scoring Service reading precomputed features + running ONNX/XGBoost model).',
-            diagram: `ASYNC FEATURE PIPELINE:
-  Tx Events -> [Kafka] -> [Flink Sliding Windows] -> [Online Feature Store (Redis)]
-                                                            | (5ms multi-get)
-SYNC CRITICAL PATH (< 100ms):                               v
-  Checkout -> [Fraud Scoring Svc] -> [Rules Engine (2ms)] -> [ML Server (20ms)] -> ALLOW/DENY`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Never compute sliding-window aggregations synchronously on the checkout critical path',
             solution: `1. ASYNC FEATURE PIPELINE (Flink -> Online Feature Store):
@@ -1400,15 +1113,6 @@ SYNC CRITICAL PATH (< 100ms):                               v
             constraints: 'Respect robots.txt & per-domain rate limits, deduplicate URLs and near-duplicate content.',
             scaleNumbers: '10B Pages/mo (~4,000 Pages/sec) • ~400MB/s Bandwidth • SimHash Dedup',
             coreIdea: 'Split the URL Frontier into Priority Queues (freshness/PageRank) and Host-Partitioned Politeness Queues (ensuring only 1 worker hits a given domain every N seconds). Use Bloom Filters/RocksDB for URL seen-sets and SimHash for near-duplicate content detection.',
-            diagram: `Seed URLs -> [URL Frontier]
-               |-- Front Queues (Priority: News > Static)
-               |-- Back Queues  (Host-Partitioned Politeness Heap)
-                      |
-                      v
-             [Stateless Fetchers + Local DNS Cache] -> [S3 Raw HTML]
-                      |
-                      v
-             [Parser + SimHash Dedup + URL Seen-Set (RocksDB)] -> Back to Frontier`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Strict per-domain politeness throttling vs. maximum crawl throughput',
             solution: `1. URL FRONTIER (Priority + Politeness):
@@ -1436,13 +1140,6 @@ SYNC CRITICAL PATH (< 100ms):                               v
             constraints: 'Handle viral videos (500k views/sec on 1 video), < 5s lag, bounded RAM.',
             scaleNumbers: '5M Views/sec • HyperLogLog (12KB/video) • Count-Min Sketch + Min-Heap Top-K',
             coreIdea: 'Exact per-user HashSets for unique viewers and un-salted sorting for Top-K will OOM at 5M/sec. Combine Two-Stage Salted Flink Aggregation for view counts, HyperLogLog (HLL) sketches for ~1% error unique viewers in 12KB RAM, and a Count-Min Sketch + Min-Heap (Heavy Hitters) for Top-100 Trending.',
-            diagram: `5M Views/s -> [Kafka] -> [Flink Tier 1: Local Partition Pre-Agg + Count-Min Sketch]
-                                 | (Emit Top-500 candidates per partition every 5s)
-                                 v
-                         [Flink Tier 2: Global Top-100 Min-Heap per Country]
-                                 |
-                                 v
-                         [Redis Trending Cache] + [ClickHouse View Counts]`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Probabilistic data structures (HLL + Count-Min Sketch) cut memory by 99.9% with < 1% error',
             solution: `1. LIVE VIEW COUNTS (Salted 2-Stage Flink):
@@ -1472,12 +1169,6 @@ SYNC CRITICAL PATH (< 100ms):                               v
         category: 'Distributed Infra',
         shortDesc: 'Raft/Paxos, Fencing Tokens, and Exactly-Once side effects in unreliable networks.',
         coreIdea: 'In distributed systems, networks drop/duplicate packets and processes pause (GC). Consensus (Raft/Paxos) provides a fault-tolerant replicated state machine for metadata/leader election. Because distributed locks alone are unsafe under GC pauses, pair them with monotonically increasing Fencing Tokens and Idempotency Keys.',
-        diagram: `FENCING TOKEN PROTOCOL (Preventing GC-Pause Corruption):
-  Worker 1 --(Acquire Lease)--> [etcd / Raft Quorum] -> Returns Token = 33
-  Worker 1 hits 8s GC pause... Lease Expires!
-  Worker 2 --(Acquire Lease)--> [etcd / Raft Quorum] -> Returns Token = 34
-  Worker 2 --(Write, Token=34)--> [Storage (max_token=34)] -> ACCEPTED!
-  Worker 1 wakes up --(Write, Token=33)--> [Storage: 33 < 34] -> REJECTED!`,
         mechanics: [
           'Raft Consensus Quorum: An odd number of nodes (3 or 5) elect a Leader via randomized election timeouts. Writes succeed only after replicating to a majority (floor(N/2) + 1) WALs, guaranteeing zero split-brain.',
           'Fencing Tokens: Consensus lock services return a strictly monotonic number (Raft log index / zxid) on every lease. The downstream storage engine rejects any mutation carrying a token <= max_seen_token.',
@@ -1522,15 +1213,6 @@ SYNC CRITICAL PATH (< 100ms):                               v
             constraints: 'Zero double charges, full auditability, high availability.',
             scaleNumbers: '10k TPS • Strict ACID Ledger • 0% Double Charges • Async Recon',
             coreIdea: 'Require a client-generated Idempotency-Key (UUID) on every mutation. Persist the key inside the SAME ACID database transaction as the ledger state transition (State Machine: CREATED -> PENDING -> SUCCEEDED/FAILED), and reconcile ambiguous timeouts asynchronously.',
-            diagram: `Client (Idempotency-Key: uuid-123)
-       |
-       v
-[Payment API] -> [Postgres: Single ACID Tx]
-                   |-- UNIQUE(idempotency_key)
-                   |-- Ledger: Debit User / Credit Merchant (PENDING)
-       |
-       v (Pass SAME idempotency_key downstream)
-[External PSP: Stripe/Adyen] --(Timeout?)--> [Async Reconciliation Worker + Webhooks]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Strict serializability per idempotency key vs. guaranteed financial correctness',
             solution: `1. IDEMPOTENCY KEY & LOCKING:
@@ -1559,9 +1241,6 @@ SYNC CRITICAL PATH (< 100ms):                               v
             constraints: 'Must survive arbitrary process GC pauses and clock skew.',
             scaleNumbers: '3/5-Node Raft Quorum • Monotonic 64-bit Token • Conditional Storage PUT',
             coreIdea: 'Use a consensus-backed lock service (etcd / ZooKeeper) that issues a strictly monotonically increasing Fencing Token (e.g., Raft log index / zxid) on every lease acquisition. The storage service rejects any write whose token is <= the highest token it has already seen.',
-            diagram: `Worker 1 -> [etcd Lease] -> Token=33 ... (GC Pause 8s!) ...
-Worker 2 -> [etcd Lease] -> Token=34 -> [Storage: If 34 > max(0) -> Write OK, max=34]
-Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]`,
             solutionType: 'architecture',
             complexity: 'Safety Guarantee: Linearizable mutual exclusion independent of wall-clock drift',
             solution: `1. WHY NAIVE TTL LOCKS FAIL:
@@ -1590,11 +1269,6 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
             constraints: 'Zero split-brain during network partitions.',
             scaleNumbers: '3/5 etcd Nodes • 5s Lease TTL • 1.5s Heartbeat • < 5s Failover',
             coreIdea: 'Delegate leader election to a Raft/Paxos consensus cluster (etcd/ZooKeeper) using ephemeral leases. A node can only become leader if it holds a valid lease backed by a majority quorum (⌊N/2⌋ + 1).',
-            diagram: `[Candidate A] --(CAS /leader + 5s Lease)--> [etcd 3-Node Raft Quorum]
-[Candidate B] --(Watch /leader)----------->          |
-                                                     | (Network Partition!)
-  Old Leader A (Minority) cannot renew lease -> Loses leadership in 5s
-  Candidate B (Majority) gets CAS + new Revision -> Becomes Leader!`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Requires odd number of coordinator nodes (3 or 5) | Minority partition loses leadership',
             solution: `1. EPHEMERAL LEASE ELECTION:
@@ -1620,16 +1294,6 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
             constraints: 'Zero double-booking, automatic seat release on cart abandonment, high concurrency.',
             scaleNumbers: '50k Concurrent Clicks / Seat • 10-min Hold TTL • ACID Final Booking',
             coreIdea: 'Use a Two-Phase Hold-Then-Commit protocol: Phase 1 acquires a fast, time-bounded 10-minute Seat Hold (via Redis atomic SET NX EX or Postgres row-level optimistic update with hold_expires_at). Phase 2 confirms the permanent booking inside an ACID Postgres transaction verifying the hold_token and expiry before capturing payment.',
-            diagram: `50k Clicks on Seat A1
-       |
-       v
-[Phase 1: Fast Hold (10m TTL)] -> Redis SET seat:A1 {user_id, token} NX EX 600
-  |-- 1 Winner gets Hold Token (49,999 get instant "Seat Unavailable")
-       |
-       v (User completes Stripe Payment within 10m)
-[Phase 2: ACID Commit] -> Postgres:
-  UPDATE seats SET status='BOOKED', user_id=?
-  WHERE seat_id='A1' AND status='AVAILABLE'  <-- Final Safety Net!`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Redis absorbs 50k/sec contention; Postgres ACID constraint guarantees zero double-booking',
             solution: `1. PHASE 1 — EPHEMERAL SEAT HOLD (Absorbing Contention):
@@ -1661,14 +1325,6 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
         category: 'Distributed Infra',
         shortDesc: 'Stateful WebSocket gateways, Pub/Sub routing, presence storms, and OT vs CRDTs.',
         coreIdea: 'Real-time systems invert traditional stateless HTTP: millions of clients hold persistent TCP/WebSocket connections to stateful Edge Gateways. A lightweight Session Registry maps user_id -> gateway_node, and a Pub/Sub backbone routes messages, presence updates, and collaborative edits with sub-100ms delivery.',
-        diagram: `Sender (WS) -> [WS Gateway 1] -> [Stateless Chat Svc] -> [ScyllaDB / Cassandra]
-                                          |
-                       1. Lookup recipient in [Redis Session Registry]
-                       2. Publish to [Pub/Sub Topic: gateway_2]
-                                          |
-                                          v
-                                   [WS Gateway 2] -> Recipient (WS)
-                                   (If Offline -> APNs / FCM Push)`,
         mechanics: [
           'Stateful Edge Gateways: Tune Linux kernels (epoll, file descriptors, TCP buffers) to hold 200k–500k concurrent idle WebSockets per node; separate connection management from business logic.',
           'Session Routing Directory: Maintain user_id -> {gateway_id, device_id} in Redis with heartbeat TTLs so any Chat Service knows which gateway holds the recipient\'s socket.',
@@ -1713,15 +1369,6 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
             constraints: 'Message delivery < 100ms, strict per-chat ordering, guaranteed offline delivery.',
             scaleNumbers: '100M Concurrent WS • ~500 Gateway Nodes (200k/node) • < 100ms Delivery',
             coreIdea: 'Separate Stateful WebSocket Gateways from Stateless Chat Services. Store messages in a wide-column store (Cassandra/ScyllaDB) partitioned by channel_id and clustered by monotonic message_id, and route live pushes through a Session Directory + Pub/Sub layer.',
-            diagram: `Alice -> [WS GW 1] -> [Chat Svc] -> [ScyllaDB: (channel_id, msg_id)]
-                            |
-             +--------------+--------------+
-             v                             v
-    [Redis Session Map]           [Offline Queue + APNs/FCM]
-    (Bob -> WS GW 4)
-             |
-             v
-    [Pub/Sub] -> [WS GW 4] -> Bob (Device 1 & Device 2)`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Dedicated Channel-ID sequence generator vs. Snowflake IDs + client gap-fill',
             solution: `1. CONNECTION & SESSION LAYER:
@@ -1749,14 +1396,6 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
             constraints: 'Sub-50ms local typing feel, deterministic convergence across all clients, full version history.',
             scaleNumbers: '100 Concurrent Editors/doc • < 50ms Local Paint • Snapshot every 1k Ops',
             coreIdea: 'Apply edits optimistically to the local client immediately, then broadcast delta operations (not full document snapshots) to a single Document Coordinator server (pinned via consistent hashing by doc_id) that resolves concurrent conflicts using Operational Transformation (OT) or Conflict-Free Replicated Data Types (CRDTs).',
-            diagram: `User A (Local Optimistic Edit) --(Op Delta)--> [Consistent Hash Router]
-User B (Local Optimistic Edit) --(Op Delta)-->           |
-                                                         v (Pinned by doc_id)
-                                              [Collab Coordinator (RAM)]
-                                              (OT Transform / CRDT Merge)
-                                                    |            |
-                                                    v            v
-                                           [Op Log (Kafka)]  [S3 Snapshots]`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: OT needs a central authority (simpler memory); CRDTs work peer-to-peer/offline (higher metadata overhead)',
             solution: `1. DOCUMENT PINNING (Stateful Coordinator):
@@ -1783,15 +1422,6 @@ User B (Local Optimistic Edit) --(Op Delta)-->           |
             constraints: 'Keep broadcast latency < 500ms, prevent client browser freeze, bounded server egress.',
             scaleNumbers: '1.5M Viewers • 20k Ingest/s -> 25 Display/s • 200ms Micro-Batches',
             coreIdea: 'Naive N-to-N fan-out (20k msg/s * 1.5M viewers = 30 Billion deliveries/sec) is physically impossible. Use a Hierarchical Tree Fan-Out (Root Aggregator -> Regional Brokers -> Edge Gateways) combined with Server-Side Micro-Batching & Probabilistic Sampling (capping display to ~25 readable msgs/sec per viewer).',
-            diagram: `20k Msgs/s -> [Room Aggregator: Sample to 25/s + Batch every 200ms]
-                               | (5 compressed frames/sec)
-              +----------------+----------------+
-              v                                 v
-      [Regional Broker 1]   ...         [Regional Broker 50]
-         /           \\                     /           \\
-  [Edge SSE 1]   [Edge SSE 10]       [Edge SSE 490]  [Edge SSE 500]
-       |                                                    |
-   3,000 Viewers            ...                         3,000 Viewers`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Humans cannot read 20,000 chat messages/sec—rate-shape and batch at the root',
             solution: `1. INGESTION & RATE-SHAPING (Product + Infra Co-Design):
@@ -1818,10 +1448,6 @@ User B (Local Optimistic Edit) --(Op Delta)-->           |
             constraints: 'Tolerate rapid mobile tunnel disconnects, avoid O(N^2) fan-out in 50k-member workspaces.',
             scaleNumbers: '100M Online Users • 30s Heartbeat TTL • Debounced Offline Transitions',
             coreIdea: 'Never push presence changes eagerly to all 50,000 members of a workspace. Combine Heartbeat Leases with Disconnect Debouncing (wait 30s before marking offline), Lazy Subscription (only subscribe to presence for users currently visible on your screen), and fire-and-forget ephemeral typing events.',
-            diagram: `Client Heartbeat (every 20s) -> [Presence Service] -> [Redis: user:X = ts (TTL 45s)]
-                                                            ^
-  Viewer opens Chat with Bob -> [Lazy Subscribe to Bob] ----+ (Pull once + subscribe)
-  * Mega-Workspace (50k users): Only fetch presence for the 30 users in viewport!`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Presence is viewport-scoped, not workspace-scoped; debounce flaky mobile disconnects',
             solution: `1. HEARTBEAT & DEBOUNCING:
@@ -1851,17 +1477,6 @@ User B (Local Optimistic Edit) --(Op Delta)-->           |
         category: 'Distributed Infra',
         shortDesc: 'Durable execution, millions of delayed timers, lease heartbeats, and fair queuing.',
         coreIdea: 'Reliable background execution requires decoupling job submission from execution via durable, partitioned queues and time-indexed schedulers. Workers acquire time-bounded leases (Visibility Timeouts) and renew heartbeats; if a worker dies mid-job, the lease expires and another worker safely retries the idempotent task.',
-        diagram: `DELAYED SCHEDULER (2-Tier):
-  Submit Job -> [Time-Bucketed DB: (minute_bucket, shard_id)]
-                       | (Lookahead Poller: Next 2 mins)
-                       v
-                [Kafka / Timing Wheel] -> [Stateless Workers (Lease + Heartbeat)]
-                                                 | (Max Retries Exceeded)
-                                                 v
-                                          [Dead Letter Queue]
-
-DURABLE WORKFLOW (Temporal):
-  Workflow Code -> [History Service (Append-Only Event Log)] -> Crash? Replay Log!`,
         mechanics: [
           'Two-Tier Time-Bucket Scheduling: Partition far-future timers by (floor(run_at / 60s), rand_shard) so top-of-the-hour bursts don\'t create hot partitions; load the next 2 minutes into an in-memory Timing Wheel / Kafka.',
           'Visibility Timeout + Heartbeats: Workers lease a job for 30s and send async heartbeats for long tasks. If a worker crashes, the lease expires and another worker safely retries the idempotent job.',
@@ -1906,14 +1521,6 @@ DURABLE WORKFLOW (Temporal):
             constraints: 'Zero lost timers on node crash, exact-time-ish firing, horizontal scalability.',
             scaleNumbers: '100M Pending Timers • 100k Execs/sec • < 1s Jitter • Salted 1m Buckets',
             coreIdea: 'Use Two-Tier Time-Bucket Partitioning: Store far-future jobs in a sharded DB partitioned by (time_bucket_minute, shard_id). A lightweight Poller fleet loads the upcoming 5-minute window into Kafka / In-Memory Timing Wheels for sub-second dispatch to stateless Workers.',
-            diagram: `Submit Timer -> [Sharded DB: PK = (minute_bucket, shard_0..N)]
-                                     | (Claimed via etcd Lease)
-                                     v (2 mins before run_at)
-                           [Lookahead Pollers] -> [Timing Wheel / Kafka]
-                                                         |
-                                                         v
-                                                [Stateless Workers]
-                                                (Idempotent + DLQ)`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: 2-tier storage avoids scanning 100M future rows while keeping near-term dispatch sub-second',
             solution: `1. LONG-TERM STORAGE (Time-Bucket Sharding):
@@ -1941,16 +1548,6 @@ DURABLE WORKFLOW (Temporal):
             constraints: 'Workflows can sleep for weeks, survive arbitrary worker restarts, guarantee deterministic replay.',
             scaleNumbers: 'Millions of Open Workflows • 0 Worker RAM during Sleep • Event Sourcing',
             coreIdea: 'Event Sourcing + Deterministic Replay. Every external side effect (Activity result, Timer fired, Signal received) is persisted as an immutable History Event in a sharded History Service. If a worker crashes, a new worker replays the History Log to reconstruct exact in-memory state in milliseconds without re-executing completed Activities.',
-            diagram: `[Workflow Worker (Stateless)]
-       ^                |
-  (Replay History)  (Record Commands: Activity / Timer)
-       |                v
-[History Service (Sharded by workflow_id)] ---> [Matching Task Queues]
-       |                                                 |
-  [Append-Only Event History DB]                 [Activity Workers]
-  1. WorkflowStarted                             (Execute Stripe/Email)
-  2. ActivityCompleted($50)
-  3. TimerStarted(30d)`,
             solutionType: 'architecture',
             complexity: 'Key Constraint: Workflow orchestration code MUST be deterministic (no raw rand()/now() outside SDK)',
             solution: `1. CORE ARCHITECTURE (History + Matching + Workers):
@@ -1979,9 +1576,6 @@ DURABLE WORKFLOW (Temporal):
             constraints: 'Strict tenant isolation, high worker utilization, no manual queue-per-tenant provisioning.',
             scaleNumbers: '100k Tenants • 10M Spike from 1 Tenant • < 2s Start for Small Tenants',
             coreIdea: 'Replace a single global FIFO queue with Virtual Per-Tenant Queues scheduled via Deficit Round-Robin (DRR) or Shuffle Sharding, paired with Per-Tenant Concurrency Caps so no single tenant can monopolize the worker pool.',
-            diagram: `Tenant A (10M jobs) -> [Virtual Queue A] --+
-Tenant B (5 jobs)   -> [Virtual Queue B] --+--> [DRR Fair Scheduler] -> [Worker Pool]
-Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Tenant Cap <= 30%)`,
             solutionType: 'architecture',
             complexity: 'Tradeoff: Slight scheduling coordination overhead vs. guaranteed p99 fairness for small tenants',
             solution: `1. VIRTUAL QUEUES & FAIR SCHEDULER:
@@ -2009,13 +1603,6 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
             constraints: 'Must survive mid-cycle crashes, handle month-end spikes (1st of month), exact ledger auditability.',
             scaleNumbers: '50M Subscriptions • 1st-of-Month Spike • Deterministic Cycle Keys',
             coreIdea: 'Combine a Time-Bucketed Scheduler (with jittered billing windows across the day to smooth 1st-of-month spikes) with Durable Workflows (Temporal) that manage the multi-day dunning state machine and derive deterministic Idempotency Keys from (subscription_id, billing_cycle_date).',
-            diagram: `[Billing Scheduler (Jittered 24h Window)]
-       | (Triggers on billing_cycle_date)
-       v
-[Durable Billing Workflow: Idempotency = hash(sub_id + cycle_date)]
-  |-- Step 1: Compute Invoice & Proration
-  |-- Step 2: Charge Card via Payment Svc
-  |-- Failed? -> Sleep(2 days) -> Smart Retry -> Sleep(4 days) -> Cancel/Notify`,
             solutionType: 'architecture',
             complexity: 'Key Insight: Deterministic Idempotency Key (sub_id + cycle_date) eliminates double-billing across retries & crashes',
             solution: `1. DETERMINISTIC IDEMPOTENCY:
@@ -2043,19 +1630,16 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
      */
     const STORAGE_KEYS = {
       REVISED: 'staffprep_revised_v1',
-      RECALL_MODE: 'staffprep_recall_mode_v1',
       SELECTED_PATTERN: 'staffprep_selected_pattern_v1'
     };
 
     const state = {
       selectedPatternId: localStorage.getItem(STORAGE_KEYS.SELECTED_PATTERN) || PATTERNS[0].id,
+      selectedProblemId: null,
       activeTab: 'overview', // 'overview' | 'problems'
       categoryFilter: 'ALL', // 'ALL' | 'Data & Storage' | 'Resilience & Scale' | 'Distributed Infra'
       searchQuery: '',
-      recallMode: localStorage.getItem(STORAGE_KEYS.RECALL_MODE) === 'true',
       revisedSet: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.REVISED) || '[]')),
-      // Track temporary reveals when in Active Recall mode: { "ch-1": { idea: true, solution: false, followups: false } }
-      revealed: {}
     };
 
     // Ensure selectedPatternId is valid
@@ -2172,7 +1756,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
      */
     function renderGlobalProgress() {
       const { done, total } = getGlobalProgress();
-      renderGuideProgress(done, total, 'revised');
+      renderGuideProgress(done, total, 'done');
     }
 
     function renderFilterTabs() {
@@ -2231,7 +1815,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                   ${escapeHtml(pattern.category)}
                 </span>
                 <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
-                  ${done}/${total} Problems Revised
+                  ${done}/${total} done
                 </span>
               </div>
               <h1>
@@ -2283,10 +1867,10 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                   <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                   Reference Architecture Blueprint
                 </span>
-                <span class="text-[11px] font-mono text-slate-400">High-Level Flow</span>
+                <span class="text-[11px] font-mono text-slate-400">Request and data flows</span>
               </div>
               <div class="p-4 sm:p-5 overflow-x-auto">
-                <pre class="text-[11px] sm:text-xs font-mono leading-relaxed text-cyan-100/95 whitespace-pre">${escapeHtml(pattern.diagram)}</pre>
+                ${renderHldDiagram(pattern.id, pattern.title + ' architecture diagram')}
               </div>
             </div>
 
@@ -2357,7 +1941,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
               </div>
             </div>
 
-            <!-- 60-Second Revision Checklist + CTA to Problems -->
+            <!-- 60-Second Revision Checklist -->
             <div class="p-5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-500/20">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                 <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
@@ -2366,15 +1950,6 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                   </svg>
                   60-Second Interview Revision Sheet
                 </h3>
-                <button
-                  onclick="setActiveTab('problems')"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors self-start sm:self-auto"
-                >
-                  <span>Practice ${pattern.problems.length} Interview Problems</span>
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                  </svg>
-                </button>
               </div>
               <ul class="space-y-2">
                 ${pattern.revisionChecklist.map(item => `
@@ -2385,6 +1960,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                 `).join('')}
               </ul>
             </div>
+            ${guidePracticeButton(total, 'Problems', 'setActiveTab')}
           </div>
         `;
 
@@ -2396,221 +1972,153 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
       // TAB 2: INTERVIEW PROBLEMS
       // =========================================================================
       const problemsHeaderHtml = `
-        <div class="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
-          <div>
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              Curated System Design Problems
-              <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${pattern.problems.length}</span>
-            </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Includes scale numbers, architecture diagrams, data flows, and advanced follow-ups.</p>
-          </div>
-
-          <!-- Active Recall Mode Toggle -->
-          <button 
-            onclick="toggleRecallMode()"
-            class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all self-start sm:self-auto ${
-              state.recallMode
-                ? 'bg-indigo-600 text-white border-indigo-500 shadow-sm shadow-indigo-500/20'
-                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-            }"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              ${state.recallMode
-                ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>'
-                : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>'
-              }
-            </svg>
-            <span>${state.recallMode ? 'Active Recall: ON (Hidden)' : 'Active Recall: OFF (Expanded)'}</span>
-          </button>
+        <div class="mb-5">
+          <h2 class="text-lg font-bold">Practice Problems (${total})</h2>
         </div>
       `;
-
-      const problemsHtml = pattern.problems.map((prob, idx) => {
-        const isRevised = state.revisedSet.has(prob.id);
-        const revState = state.revealed[prob.id] || { idea: false, solution: false, followups: false };
-        const showIdea = !state.recallMode || revState.idea;
-        const showSolution = !state.recallMode || revState.solution;
-        const showFollowups = !state.recallMode || revState.followups;
-
-        return `
-          <article class="rounded-2xl bg-white dark:bg-slate-900/80 border transition-all duration-200 ${
-            isRevised
-              ? 'border-emerald-500/30 dark:border-emerald-500/30'
-              : 'border-slate-200 dark:border-slate-800/80'
-          } overflow-hidden shadow-sm">
-            
-            <!-- Card Header -->
-            <div class="p-5 pb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800/60">
-              <div class="space-y-2">
-                <div class="flex items-center gap-2.5 flex-wrap">
-                  <span class="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">0${idx + 1}</span>
-                  <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(prob.title)}</h4>
-                  <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${getDifficultyBadge(prob.difficulty)}">
-                    ${escapeHtml(prob.difficulty)}
-                  </span>
-                </div>
-                ${prob.companyTags ? `
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mr-1">Real-World:</span>
-                    ${prob.companyTags.map(tag => `
-                      <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
-                        ${escapeHtml(tag)}
-                      </span>
-                    `).join('')}
-                  </div>
-                ` : ''}
-              </div>
-
-              <!-- Mark Revised Checkbox Button -->
-              <button 
-                onclick="toggleRevised('${prob.id}')"
-                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all self-start shrink-0 ${
-                  isRevised
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
-                    : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'
-                }"
-              >
-                <span class="w-4 h-4 rounded flex items-center justify-center border ${
-                  isRevised
-                    ? 'bg-emerald-500 border-emerald-500 text-white'
-                    : 'border-slate-300 dark:border-slate-600'
-                }">
-                  ${isRevised ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
-                </span>
-                <span>${isRevised ? 'Revised' : 'Mark Revised'}</span>
-              </button>
-            </div>
-
-            <!-- Problem Statement, Constraints & Back-of-the-Envelope Scale -->
-            <div class="p-5 space-y-4">
-              <div class="space-y-2.5">
-                <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  ${escapeHtml(prob.statement)}
-                </p>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-xs font-mono">
-                  <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
-                    Scale: ${escapeHtml(prob.scaleNumbers)}
-                  </span>
-                  <span class="text-slate-500 dark:text-slate-400">
-                    Constraints: ${escapeHtml(prob.constraints)}
-                  </span>
-                </div>
-              </div>
-
-              <!-- Core Idea Block (Independent Recall) -->
-              <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-950/20 overflow-hidden">
-                ${showIdea ? `
-                  <div class="p-4 fade-in">
-                    <div class="flex items-center justify-between mb-1.5">
-                      <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                        Core Architectural Idea (The "Aha!" Moment)
-                      </span>
-                      ${state.recallMode ? `<button onclick="toggleReveal('${prob.id}', 'idea')" class="text-[11px] text-slate-500 hover:text-slate-300">Hide</button>` : ''}
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
-                      ${escapeHtml(prob.coreIdea)}
-                    </p>
-                  </div>
-                ` : `
-                  <button onclick="toggleReveal('${prob.id}', 'idea')" class="w-full p-3.5 text-left flex items-center justify-between hover:bg-indigo-100/50 dark:hover:bg-indigo-500/10 transition-colors">
-                    <span class="text-xs font-mono font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                      Reveal Core Architectural Idea
-                    </span>
-                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Click to test recall</span>
-                  </button>
-                `}
-              </div>
-
-              <!-- Architecture Diagram + Breakdown Block (Independent Recall) -->
-              <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 overflow-hidden">
-                ${showSolution ? `
-                  <div class="fade-in">
-                    <div class="px-4 py-2.5 bg-slate-800/80 dark:bg-slate-900/90 border-b border-slate-700/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex items-center gap-2.5">
-                        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300">
-                          System Diagram &amp; Architecture Flow
-                        </span>
-                        <span class="text-[11px] font-mono text-emerald-400 hidden sm:inline">
-                          • ${escapeHtml(prob.complexity)}
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <button onclick="copySolution('${pattern.id}', '${prob.id}')" class="px-2 py-1 rounded text-[11px] font-mono text-slate-300 hover:text-white hover:bg-slate-700 transition-colors">
-                          Copy
-                        </button>
-                        ${state.recallMode ? `<button onclick="toggleReveal('${prob.id}', 'solution')" class="px-2 py-1 rounded text-[11px] font-mono text-slate-400 hover:text-white transition-colors">Hide</button>` : ''}
-                      </div>
-                    </div>
-
-                    <!-- Problem Architecture Diagram -->
-                    <div class="p-4 border-b border-slate-800/90 bg-slate-950/60 overflow-x-auto">
-                      <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 mb-2">Architecture Diagram</div>
-                      <pre class="text-[11px] sm:text-xs font-mono leading-relaxed text-cyan-100/95 whitespace-pre">${escapeHtml(prob.diagram)}</pre>
-                    </div>
-
-                    <!-- Detailed Architecture Breakdown -->
-                    <div class="p-4 overflow-x-auto">
-                      <pre class="text-xs sm:text-[13px] font-mono leading-relaxed text-slate-200 whitespace-pre">${escapeHtml(prob.solution)}</pre>
-                    </div>
-                    <div class="px-4 py-2 bg-slate-800/40 dark:bg-slate-900/50 border-t border-slate-800 sm:hidden">
-                      <span class="text-[11px] font-mono text-emerald-400">${escapeHtml(prob.complexity)}</span>
-                    </div>
-                  </div>
-                ` : `
-                  <button onclick="toggleReveal('${prob.id}', 'solution')" class="w-full p-3.5 text-left flex items-center justify-between bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors">
-                    <span class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                      Reveal System Diagram &amp; Architecture Breakdown
-                    </span>
-                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Hidden in Recall Mode</span>
-                  </button>
-                `}
-              </div>
-
-              <!-- Advanced Interview Follow-Ups -->
-              ${prob.interviewDeepDives && prob.interviewDeepDives.length ? `
-                <div class="rounded-xl border border-amber-200/70 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-950/15 overflow-hidden">
-                  ${showFollowups ? `
-                    <div class="p-4 fade-in">
-                      <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                          Advanced Interview Follow-Ups &amp; Bottlenecks
-                        </span>
-                        ${state.recallMode ? `<button onclick="toggleReveal('${prob.id}', 'followups')" class="text-[11px] text-slate-500 hover:text-slate-300">Hide</button>` : ''}
-                      </div>
-                      <div class="space-y-3">
-                        ${prob.interviewDeepDives.map(item => `
-                          <div class="text-xs sm:text-sm">
-                            <p class="font-semibold text-slate-900 dark:text-slate-100">Q: ${escapeHtml(item.q)}</p>
-                            <p class="text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">A: ${escapeHtml(item.a)}</p>
-                          </div>
-                        `).join('')}
-                      </div>
-                    </div>
-                  ` : `
-                    <button onclick="toggleReveal('${prob.id}', 'followups')" class="w-full p-3.5 text-left flex items-center justify-between hover:bg-amber-100/40 dark:hover:bg-amber-500/10 transition-colors">
-                      <span class="text-xs font-mono font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Reveal Advanced Interview Follow-Ups (${prob.interviewDeepDives.length})
-                      </span>
-                      <span class="text-[11px] text-slate-500 dark:text-slate-400">Hidden in Recall Mode</span>
-                    </button>
-                  `}
-                </div>
-              ` : ''}
-
-            </div>
-          </article>
-        `;
-      }).join('');
-
+      const idx = pattern.problems.findIndex(problem => problem.id === state.selectedProblemId);
+      const prob = pattern.problems[idx];
+      if (!prob) {
+        const cards = pattern.problems.map(problem => guideProblemCard({
+          ...problem, summary: problem.statement,
+          status: state.revisedSet.has(problem.id) ? 'Done' : '',
+        }, 'openHldProblem')).join('');
+        container.innerHTML = `${headerAndTabsHtml}${problemsHeaderHtml}<div class="grid gap-4 pb-12">${cards}</div>`;
+        return;
+      }
       container.innerHTML = `
         ${headerAndTabsHtml}
-        ${problemsHeaderHtml}
-        <div class="space-y-5 pb-12">
-          ${problemsHtml}
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          ${guideBackToPractice('closeHldProblem')}
+          ${guideProblemSwitcher(pattern.problems, prob.id, 'openHldProblem')}
         </div>
+        <div class="pb-12">${renderProblemDetail(pattern, prob, idx)}</div>
+      `;
+    }
+
+    function renderProblemDetail(pattern, prob, idx) {
+      const isRevised = state.revisedSet.has(prob.id);
+
+      return `
+        <article class="rounded-2xl bg-white dark:bg-slate-900/80 border transition-all duration-200 ${
+          isRevised
+            ? 'border-emerald-500/30 dark:border-emerald-500/30'
+            : 'border-slate-200 dark:border-slate-800/80'
+        } overflow-hidden shadow-sm">
+
+          <!-- Card Header -->
+          <div class="p-5 pb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800/60">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500">0${idx + 1}</span>
+                <h4 tabindex="-1" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(prob.title)}</h4>
+                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${getDifficultyBadge(prob.difficulty)}">
+                  ${escapeHtml(prob.difficulty)}
+                </span>
+              </div>
+              ${prob.companyTags ? `
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mr-1">Real-World:</span>
+                  ${prob.companyTags.map(tag => `
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+                      ${escapeHtml(tag)}
+                    </span>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            ${guideDoneButton(prob.id, isRevised, 'toggleRevised')}
+          </div>
+
+          <!-- Problem Statement, Constraints & Back-of-the-Envelope Scale -->
+          <div class="p-5 space-y-4">
+            <div class="space-y-2.5">
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${escapeHtml(prob.statement)}
+              </p>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70">
+                  Scale: ${escapeHtml(prob.scaleNumbers)}
+                </span>
+                <span class="text-slate-500 dark:text-slate-400">
+                  Constraints: ${escapeHtml(prob.constraints)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Core Idea Block -->
+            <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-950/20 overflow-hidden">
+              <div class="p-4 fade-in">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                    Core Architectural Idea (The "Aha!" Moment)
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                  ${escapeHtml(prob.coreIdea)}
+                </p>
+              </div>
+            </div>
+
+            <!-- Architecture Diagram + Breakdown Block -->
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-900 dark:bg-slate-950 overflow-hidden">
+              <div class="fade-in">
+                <div class="px-4 py-2.5 bg-slate-800/80 dark:bg-slate-900/90 border-b border-slate-700/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-300">
+                      System Diagram &amp; Architecture Flow
+                    </span>
+                    <span class="text-[11px] font-mono text-emerald-400 hidden sm:inline">
+                      • ${escapeHtml(prob.complexity)}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="copySolution('${pattern.id}', '${prob.id}')" class="px-2 py-1 rounded text-[11px] font-mono text-slate-300 hover:text-white hover:bg-slate-700 transition-colors">
+                      Copy
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Problem Architecture Diagram -->
+                <div class="p-4 border-b border-slate-800/90 bg-slate-950/60 overflow-x-auto">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 mb-2">Architecture Diagram</div>
+                  ${renderHldDiagram(prob.id, prob.title + ' architecture diagram')}
+                </div>
+
+                <!-- Detailed Architecture Breakdown -->
+                <div class="p-4 overflow-x-auto">
+                  <pre class="text-xs sm:text-[13px] font-mono leading-relaxed text-slate-200 whitespace-pre">${escapeHtml(prob.solution)}</pre>
+                </div>
+                <div class="px-4 py-2 bg-slate-800/40 dark:bg-slate-900/50 border-t border-slate-800 sm:hidden">
+                  <span class="text-[11px] font-mono text-emerald-400">${escapeHtml(prob.complexity)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Advanced Interview Follow-Ups -->
+            ${prob.interviewDeepDives && prob.interviewDeepDives.length ? `
+              <div class="rounded-xl border border-amber-200/70 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-950/15 overflow-hidden">
+                <div class="p-4 fade-in">
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                      Advanced Interview Follow-Ups &amp; Bottlenecks
+                    </span>
+                  </div>
+                  <div class="space-y-3">
+                    ${prob.interviewDeepDives.map(item => `
+                      <div class="text-xs sm:text-sm">
+                        <p class="font-semibold text-slate-900 dark:text-slate-100">Q: ${escapeHtml(item.q)}</p>
+                        <p class="text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">A: ${escapeHtml(item.a)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+          </div>
+        </article>
       `;
     }
 
@@ -2628,6 +2136,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
      */
     window.selectPattern = function(patternId) {
       state.selectedPatternId = patternId;
+      state.selectedProblemId = null;
       state.activeTab = 'overview';
       localStorage.setItem(STORAGE_KEYS.SELECTED_PATTERN, patternId);
       state.searchQuery = '';
@@ -2640,9 +2149,25 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
 
     window.setActiveTab = function(tabName) {
       state.activeTab = tabName;
+      state.selectedProblemId = null;
       renderMainContent();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+
+    function openHldProblem(problemId) {
+      state.selectedProblemId = problemId;
+      renderMainContent();
+      document.querySelector('#main-content article h4')?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    function closeHldProblem() {
+      const problemId = state.selectedProblemId;
+      state.selectedProblemId = null;
+      renderMainContent();
+      window.scrollTo(0, 0);
+      restoreGuidePracticeFocus(`[data-problem-id="${problemId}"]`);
+    }
 
     window.toggleRevised = function(problemId) {
       if (state.revisedSet.has(problemId)) {
@@ -2656,26 +2181,11 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
       renderMainContent();
     };
 
-    window.toggleRecallMode = function() {
-      state.recallMode = !state.recallMode;
-      localStorage.setItem(STORAGE_KEYS.RECALL_MODE, String(state.recallMode));
-      state.revealed = {}; // Reset individual reveals when toggling global mode
-      renderMainContent();
-    };
-
-    window.toggleReveal = function(problemId, part) {
-      if (!state.revealed[problemId]) {
-        state.revealed[problemId] = { idea: false, solution: false, followups: false };
-      }
-      state.revealed[problemId][part] = !state.revealed[problemId][part];
-      renderMainContent();
-    };
-
     window.copySolution = function(patternId, problemId) {
       const pat = PATTERNS.find(p => p.id === patternId);
       const prob = pat?.problems.find(pr => pr.id === problemId);
       if (prob) {
-        copyTextToClipboard(prob.diagram + '\n\n' + prob.solution);
+        copyTextToClipboard(formatHldDiagram(prob.id) + '\n\n' + prob.solution);
       }
     };
 

@@ -33,7 +33,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2.5 flex-wrap">
               <h1 id="patternTitle">Pattern Title</h1>
-              <span id="patternMasteryPill" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">0/5 Mastered</span>
+              <span id="patternMasteryPill" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">0/5 done</span>
             </div>
             <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Core invariants, templates, and coding practice</p>
           </div>
@@ -3183,12 +3183,12 @@ class Solution:
       selectedPatternId: PATTERNS[0].id,
       activeTab: 'problems',         // 'overview' | 'problems'
       difficultyFilter: 'All',       // 'All' | 'Medium' | 'Hard'
-      statusFilter: 'All',           // 'All' | 'To Review' | 'Mastered'
+      statusFilter: 'All',           // 'All' | 'To Review' | 'Done'
       searchQuery: '',
       mastered: new Set(),
       activeRecall: false,
       preferredLang: 'cpp',          // 'cpp' | 'python'
-      expandedIds: new Set([PATTERNS[0].problems[0].id]),
+      selectedProblemId: null,
       revealedIds: new Set(),
     };
 
@@ -3292,7 +3292,7 @@ class Solution:
     function renderProgress() {
       const total = getTotalProblems();
       const done = state.mastered.size;
-      renderGuideProgress(done, total, 'mastered');
+      renderGuideProgress(done, total, 'done');
     }
 
     function renderSidebar() {
@@ -3321,25 +3321,24 @@ class Solution:
 
     function selectEntry(patternId, problemId) {
       state.selectedPatternId = patternId;
+      state.selectedProblemId = problemId || null;
       state.searchQuery = '';
       state.activeTab = problemId ? 'problems' : 'overview';
       if (problemId) {
         state.difficultyFilter = 'All';
         state.statusFilter = 'All';
-        state.expandedIds.add(problemId);
       }
       resetGuideSearch();
       closeGuideDrawer();
       renderAll();
-      const card = problemId && document.getElementById('card-' + problemId);
-      if (card) card.scrollIntoView({ block: 'start' });
-      else window.scrollTo(0, 0);
+      if (problemId) focusDsaProblem();
+      window.scrollTo(0, 0);
     }
 
     function renderHeader() {
       const pattern = PATTERNS.find(p => p.id === state.selectedPatternId);
       document.getElementById('patternTitle').textContent = pattern.name;
-      document.getElementById('patternMasteryPill').textContent = getPatternMastered(pattern) + '/' + pattern.problems.length + ' mastered';
+      document.getElementById('patternMasteryPill').textContent = getPatternMastered(pattern) + '/' + pattern.problems.length + ' done';
       document.getElementById('activeRecallToggle').checked = state.activeRecall;
 
       const languageClass = 'px-3 py-1.5 text-xs font-mono rounded-lg transition ';
@@ -3354,6 +3353,7 @@ class Solution:
 
     function setPageTab(tab) {
       state.activeTab = tab;
+      state.selectedProblemId = null;
       renderAll();
       window.scrollTo(0, 0);
     }
@@ -3418,12 +3418,7 @@ class Solution:
             <pre class="p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono bg-slate-50 dark:bg-slate-950/90 bg-slate-950 text-slate-200"><code>${highlightCode(pattern.templateCpp, 'cpp')}</code></pre>
           </section>
 
-          <div class="flex justify-end">
-            <button id="goToProblemsBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition flex items-center gap-2">
-              Practice ${pattern.problems.length} Problems
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-            </button>
-          </div>
+          ${guidePracticeButton(pattern.problems.length, 'Problems', 'setPageTab')}
         </div>
       `;
     }
@@ -3432,17 +3427,18 @@ class Solution:
       const filtered = pattern.problems.filter(pr => {
         if (state.difficultyFilter !== 'All' && pr.difficulty !== state.difficultyFilter) return false;
         const isMastered = state.mastered.has(pr.id);
-        if (state.statusFilter === 'Mastered' && !isMastered) return false;
+        if (state.statusFilter === 'Done' && !isMastered) return false;
         if (state.statusFilter === 'To Review' && isMastered) return false;
         return true;
       });
 
       const diffPills = ['All', 'Medium', 'Hard'];
-      const statusPills = ['All', 'To Review', 'Mastered'];
+      const statusPills = ['All', 'To Review', 'Done'];
 
       return `
         <div class="space-y-5">
-          <!-- Filters + Expand/Collapse All Bar -->
+          <h2 class="text-lg font-bold">Practice Problems (${pattern.problems.length})</h2>
+          <!-- Problem filters -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
             <div class="flex items-center gap-4 flex-wrap">
               <div class="flex items-center gap-1.5">
@@ -3466,99 +3462,93 @@ class Solution:
                 `).join('')}
               </div>
             </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="expandAllBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">Expand All</button>
-              <button id="collapseAllBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">Collapse All</button>
-            </div>
           </div>
 
-          <!-- Accordion Problem Cards -->
+          <!-- Problem list -->
           <div class="space-y-4">
             ${filtered.length === 0 ? `
               <div class="p-10 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 text-center text-sm text-slate-500 dark:text-slate-500">
                 No problems match the current filters in this pattern.
               </div>
-            ` : filtered.map((pr, idx) => {
-              const isMastered = state.mastered.has(pr.id);
-              const isExpanded = state.expandedIds.has(pr.id);
-              const isHidden = state.activeRecall && !state.revealedIds.has(pr.id);
-              const diffCls = pr.difficulty === 'Hard'
-                ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
-                : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20';
-              const codeText = state.preferredLang === 'cpp' ? pr.cpp : pr.python;
-
-              return `
-                <article id="card-${pr.id}" class="rounded-2xl bg-white dark:bg-slate-900/70 border ${isExpanded ? 'border-indigo-500/40' : 'border-slate-200 dark:border-slate-800/80'} overflow-hidden transition">
-                  <!-- Card Header (Always Visible) -->
-                  <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between gap-3 cursor-pointer accordion-toggle" data-problem-id="${pr.id}">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-mono text-slate-500 dark:text-slate-500">#${idx + 1}</span>
-                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">${pr.title}</h3>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full border ${diffCls}">${pr.difficulty}</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-950 text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-slate-800">${pr.time}</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-950 text-cyan-700 dark:text-cyan-400 border border-slate-200 dark:border-slate-800">${pr.space}</span>
-                      </div>
-                      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">${pr.summary}</p>
-                    </div>
-
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button data-toggle-master="${pr.id}" class="toggle-master-btn px-3 py-1.5 text-xs font-medium rounded-lg border transition ${
-                        isMastered
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                          : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-800 dark:hover:text-slate-200'
-                      }">
-                        ${isMastered ? '✓ Mastered' : 'Master'}
-                      </button>
-                      <span class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
-                        <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Expandable Body -->
-                  ${isExpanded ? `
-                    <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-200 dark:border-slate-800/70 space-y-4">
-                      ${isHidden ? `
-                        <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-dashed border-slate-300 dark:border-slate-700 text-center">
-                          <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Active Recall Mode is ON</p>
-                          <p class="text-xs text-slate-500 dark:text-slate-500 mt-1 mb-4">Formulate the Core Idea, C++/Python solution, and follow-up before revealing.</p>
-                          <button data-reveal-id="${pr.id}" class="reveal-btn px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition">
-                            Reveal Answer
-                          </button>
-                        </div>
-                      ` : `
-                        <!-- Core Idea -->
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80">
-                          <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">Core Idea / Intuition</div>
-                          <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${pr.coreIdea}</p>
-                        </div>
-
-                        <!-- Solution Code -->
-                        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 overflow-hidden">
-                          <div class="px-4 py-2.5 bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                            <span class="text-xs font-mono text-slate-700 dark:text-slate-300">${state.preferredLang === 'cpp' ? 'C++ (STL)' : 'Python 3'} Solution</span>
-                            <button data-copy-problem="${pr.id}" class="copy-code-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
-                              Copy Code
-                            </button>
-                          </div>
-                          <pre class="p-4 overflow-x-auto text-xs leading-relaxed font-mono bg-slate-950 text-slate-200"><code>${highlightCode(codeText, state.preferredLang)}</code></pre>
-                        </div>
-
-                        <!-- Follow-up -->
-                        <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
-                          <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1">Follow-up</div>
-                          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${pr.followUp}</p>
-                        </div>
-                      `}
-                    </div>
-                  ` : ''}
-                </article>
-              `;
-            }).join('')}
+            ` : filtered.map(pr => guideProblemCard({
+              ...pr, status: state.mastered.has(pr.id) ? 'Done' : '',
+            }, 'openDsaProblem')).join('')}
           </div>
         </div>
+      `;
+    }
+
+    function renderProblemDetail(pattern, pr) {
+      return `<div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          ${guideBackToPractice('closeDsaProblem')}
+          ${guideProblemSwitcher(pattern.problems, pr.id, 'openDsaProblem')}
+        </div>
+        ${renderProblemSolution(pr)}
+      </div>`;
+    }
+
+    function renderProblemSolution(pr) {
+      const isMastered = state.mastered.has(pr.id);
+      const isHidden = state.activeRecall && !state.revealedIds.has(pr.id);
+      const diffCls = pr.difficulty === 'Hard'
+        ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
+        : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20';
+      const codeText = state.preferredLang === 'cpp' ? pr.cpp : pr.python;
+
+      return `
+        <article id="card-${pr.id}" class="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 overflow-hidden transition">
+          <!-- Problem header -->
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 tabindex="-1" class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">${pr.title}</h3>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full border ${diffCls}">${pr.difficulty}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-950 text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-slate-800">${pr.time}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-950 text-cyan-700 dark:text-cyan-400 border border-slate-200 dark:border-slate-800">${pr.space}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">${pr.summary}</p>
+            </div>
+
+            ${guideDoneButton(pr.id, isMastered, 'toggleDsaDone')}
+          </div>
+
+          <!-- Solution -->
+            <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-200 dark:border-slate-800/70 space-y-4">
+              ${isHidden ? `
+                <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-dashed border-slate-300 dark:border-slate-700 text-center">
+                  <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Active Recall Mode is ON</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-500 mt-1 mb-4">Formulate the Core Idea, C++/Python solution, and follow-up before revealing.</p>
+                  <button data-reveal-id="${pr.id}" class="reveal-btn px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                    Reveal Answer
+                  </button>
+                </div>
+              ` : `
+                <!-- Core Idea -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">Core Idea / Intuition</div>
+                  <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${pr.coreIdea}</p>
+                </div>
+
+                <!-- Solution Code -->
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 overflow-hidden">
+                  <div class="px-4 py-2.5 bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <span class="text-xs font-mono text-slate-700 dark:text-slate-300">${state.preferredLang === 'cpp' ? 'C++ (STL)' : 'Python 3'} Solution</span>
+                    <button data-copy-problem="${pr.id}" class="copy-code-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
+                      Copy Code
+                    </button>
+                  </div>
+                  <pre class="p-4 overflow-x-auto text-xs leading-relaxed font-mono bg-slate-950 text-slate-200"><code>${highlightCode(codeText, state.preferredLang)}</code></pre>
+                </div>
+
+                <!-- Follow-up -->
+                <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1">Follow-up</div>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${pr.followUp}</p>
+                </div>
+              `}
+            </div>
+        </article>
       `;
     }
 
@@ -3571,13 +3561,9 @@ class Solution:
         document.getElementById('copyTemplateBtn')?.addEventListener('click', () => {
           copyTextToClipboard(pattern.templateCpp, 'C++ template copied');
         });
-        document.getElementById('goToProblemsBtn')?.addEventListener('click', () => {
-          state.activeTab = 'problems';
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
       } else {
-        container.innerHTML = renderProblems(pattern);
+        const problem = pattern.problems.find(pr => pr.id === state.selectedProblemId);
+        container.innerHTML = problem ? renderProblemDetail(pattern, problem) : renderProblems(pattern);
 
         container.querySelectorAll('.diff-pill').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3589,37 +3575,6 @@ class Solution:
           btn.addEventListener('click', () => {
             state.statusFilter = btn.dataset.status;
             renderWorkspace();
-          });
-        });
-        document.getElementById('expandAllBtn')?.addEventListener('click', () => {
-          pattern.problems.forEach(pr => state.expandedIds.add(pr.id));
-          renderWorkspace();
-        });
-        document.getElementById('collapseAllBtn')?.addEventListener('click', () => {
-          pattern.problems.forEach(pr => state.expandedIds.delete(pr.id));
-          renderWorkspace();
-        });
-        container.querySelectorAll('.accordion-toggle').forEach(el => {
-          el.addEventListener('click', () => {
-            const id = el.dataset.problemId;
-            if (state.expandedIds.has(id)) state.expandedIds.delete(id);
-            else state.expandedIds.add(id);
-            renderWorkspace();
-          });
-        });
-        container.querySelectorAll('.toggle-master-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const id = btn.dataset.toggleMaster;
-            if (state.mastered.has(id)) {
-              state.mastered.delete(id);
-              showToast('Moved to To Review');
-            } else {
-              state.mastered.add(id);
-              showToast('Marked as Mastered');
-            }
-            savePersistedState();
-            renderAll();
           });
         });
         container.querySelectorAll('.reveal-btn').forEach(btn => {
@@ -3637,6 +3592,33 @@ class Solution:
           });
         });
       }
+    }
+
+    function toggleDsaDone(id) {
+      if (state.mastered.has(id)) state.mastered.delete(id);
+      else state.mastered.add(id);
+      showToast(state.mastered.has(id) ? 'Marked as done' : 'Marked as not done');
+      savePersistedState();
+      renderAll();
+    }
+
+    function focusDsaProblem() {
+      document.querySelector('#workspaceContent article h3')?.focus({ preventScroll: true });
+    }
+
+    function openDsaProblem(problemId) {
+      state.selectedProblemId = problemId;
+      renderWorkspace();
+      focusDsaProblem();
+      window.scrollTo(0, 0);
+    }
+
+    function closeDsaProblem() {
+      const problemId = state.selectedProblemId;
+      state.selectedProblemId = null;
+      renderWorkspace();
+      window.scrollTo(0, 0);
+      restoreGuidePracticeFocus(`[data-problem-id="${problemId}"]`);
     }
 
     function renderAll() {

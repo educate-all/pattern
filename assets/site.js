@@ -188,6 +188,67 @@ function changeGuideTab(handler, view) {
   document.querySelector('.guide-tabs .guide-tab[aria-pressed="true"]').focus({ preventScroll: true });
 }
 
+function guidePracticeButton(total, label, handler, view = 'problems') {
+  return `<div class="flex justify-end">
+    <button type="button" onclick="changeGuideTab('${handler}', '${view}')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition flex items-center gap-2">
+      Practice ${total} ${label}
+      <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+    </button>
+  </div>`;
+}
+
+function guideBackToPractice(handler) {
+  return `<button type="button" onclick="${handler}()" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+    <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6"/></svg>
+    Back to practice
+  </button>`;
+}
+
+function restoreGuidePracticeFocus(selector) {
+  const item = document.querySelector(selector);
+  const tab = document.querySelector('.guide-tabs .guide-tab[aria-pressed="true"]');
+  (item || tab)?.focus();
+}
+
+function guideProblemSwitcher(problems, currentId, open) {
+  return `<nav class="flex flex-wrap items-center gap-1.5" aria-label="Problems in this pattern">
+    ${problems.map(({ id, title }, index) => {
+      const current = id === currentId;
+      return `<button type="button" data-switch-problem="${escapeSiteText(id)}" aria-label="Problem ${index + 1}: ${escapeSiteText(title)}"${current ? ' aria-current="true"' : ''}
+        onclick="switchGuideProblem('${open}', this.dataset.switchProblem)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${current ? 'bg-indigo-500 text-white font-semibold shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'}">P${index + 1}</button>`;
+    }).join('')}
+  </nav>`;
+}
+
+function switchGuideProblem(open, id) {
+  window[open](id);
+  document.querySelector('[data-switch-problem][aria-current="true"]')?.focus({ preventScroll: true });
+}
+
+function guideDoneButton(id, done, toggle) {
+  return `<button type="button" data-guide-done="${escapeSiteText(id)}" aria-pressed="${done}"
+    onclick="toggleGuideDone('${toggle}', this.dataset.guideDone)"
+    class="shrink-0 self-start px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 border transition-colors ${done
+      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/40'
+      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'}">
+    <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+    ${done ? 'Done' : 'Mark as Done'}
+  </button>`;
+}
+
+function toggleGuideDone(toggle, id) {
+  window[toggle](id);
+  document.querySelector('[data-guide-done]')?.focus({ preventScroll: true });
+}
+
+function guideProblemCard({ id, title, difficulty, summary, status }, open) {
+  return `<button type="button" data-problem-id="${escapeSiteText(id)}" onclick="${open}(this.dataset.problemId)" class="w-full text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition">
+    <span class="text-xs font-mono text-slate-600 dark:text-slate-400">${escapeSiteText(difficulty)}${status ? ' · ' + escapeSiteText(status) : ''}</span>
+    <span class="block text-base font-bold mt-1">${escapeSiteText(title)}</span>
+    <span class="guide-card-summary block mt-2">${escapeSiteText(summary)}</span>
+  </button>`;
+}
+
 function bindProgressReset(buttonId, message, resetProgress) {
   const button = document.getElementById(buttonId);
   const dialog = document.createElement('dialog');

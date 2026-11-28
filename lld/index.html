@@ -2135,10 +2135,10 @@ public class ConnectionPool {
       if (event) event.stopPropagation();
       if (state.revisedSet.has(problemId)) {
         state.revisedSet.delete(problemId);
-        showToast('Removed from revised');
+        showToast('Marked as not done');
       } else {
         state.revisedSet.add(problemId);
-        showToast('Marked as revised!');
+        showToast('Marked as done');
       }
       try {
         localStorage.setItem(STORAGE_KEYS.REVISED, JSON.stringify(Array.from(state.revisedSet)));
@@ -2196,7 +2196,7 @@ public class ConnectionPool {
     }
 
     function renderProgress() {
-      renderGuideProgress(state.revisedSet.size, TOTAL_PROBLEMS, 'revised');
+      renderGuideProgress(state.revisedSet.size, TOTAL_PROBLEMS, 'done');
     }
 
     function renderSidebar() {
@@ -2233,7 +2233,7 @@ public class ConnectionPool {
         <div class="guide-heading">
           <div class="mb-2 flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${pat.category}</span>
-            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${done}/${pat.problems.length} revised</span>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${done}/${pat.problems.length} done</span>
           </div>
           <h1>${pat.title}</h1>
           <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">${pat.subtitle}</p>
@@ -2252,7 +2252,23 @@ public class ConnectionPool {
     }
 
     function renderProblemList(pat) {
-      return `<div class="max-w-5xl mx-auto space-y-4 animate-fade-in pb-12"><div class="flex items-center justify-between"><h2 class="text-xl font-bold">Practice Problems (${pat.problems.length})</h2><span class="text-xs text-slate-500">Select a problem to view its solution</span></div><div class="grid gap-4">${pat.problems.map((prob, idx) => `<button onclick="selectProblem('${pat.id}', '${prob.id}')" class="w-full text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition"><span class="text-xs font-mono text-slate-500">P${idx + 1} · ${prob.level}</span><h3 class="text-base font-bold mt-1">${prob.title}</h3><p class="text-sm text-slate-500 mt-2">${prob.statement}</p></button>`).join('')}</div></div>`;
+      return `<div class="max-w-5xl mx-auto space-y-4 animate-fade-in pb-12">
+        <h2 class="text-lg font-bold">Practice Problems (${pat.problems.length})</h2>
+        <div class="grid gap-4">${pat.problems.map(prob => guideProblemCard({
+          ...prob, difficulty: prob.level, summary: prob.statement,
+          status: state.revisedSet.has(prob.id) ? 'Done' : '',
+        }, 'openLldProblem')).join('')}</div>
+      </div>`;
+    }
+
+    function openLldProblem(problemId) {
+      selectProblem(state.selectedPatternId, problemId);
+    }
+
+    function closeLldProblem() {
+      const problemId = state.selectedProblemId;
+      setPageTab('problems');
+      restoreGuidePracticeFocus(`[data-problem-id="${problemId}"]`);
     }
 
     function renderPatternOverview(pat) {
@@ -2312,6 +2328,7 @@ public class ConnectionPool {
             </div>
           </section>
 
+          ${guidePracticeButton(pat.problems.length, 'Problems', 'setPageTab')}
         </div>
       `;
     }
@@ -2324,17 +2341,8 @@ public class ConnectionPool {
         <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
           <!-- Top Navigation & Sibling Switcher -->
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <button onclick="selectPattern('${pat.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
-              Back to ${pat.title}
-            </button>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${pat.problems.map((p, i) => `
-                <button onclick="selectProblem('${pat.id}', '${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${p.id === prob.id ? 'bg-indigo-500 text-white font-semibold shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'}">
-                  P${i + 1}
-                </button>
-              `).join('')}
-            </div>
+            ${guideBackToPractice('closeLldProblem')}
+            ${guideProblemSwitcher(pat.problems, prob.id, 'openLldProblem')}
           </div>
 
           <!-- Problem Header -->
@@ -2346,10 +2354,7 @@ public class ConnectionPool {
               </div>
               <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">${prob.title}</h2>
             </div>
-            <button onclick="toggleRevised('${prob.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all active:scale-[0.98] ${isRev ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'}">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
-              ${isRev ? 'Marked as Revised' : 'Mark as Revised'}
-            </button>
+            ${guideDoneButton(prob.id, isRev, 'toggleRevised')}
           </div>
 
           <!-- Problem Statement & Requirements -->
