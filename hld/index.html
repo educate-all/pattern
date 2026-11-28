@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StaffPrep — L6+ High-Level Architecture Revision</title>
+  <title>PatternHLD</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -59,6 +59,17 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+  <style>
+    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
+    html.dark body { background: var(--page); color: #e2e8f0; }
+    html.dark header, html.dark aside { background-color: rgba(14,20,34,.96); border-color: var(--line); }
+    html.dark #main-content { background: var(--page); }
+    html.dark main [class~="bg-white"], html.dark main [class~="bg-slate-50"] { background-color: var(--panel); border-color: var(--line); }
+    html.dark input, html.dark textarea { color-scheme: dark; }
+    ::selection { background: rgba(99,102,241,.32); color: #e0e7ff; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200 transition-colors duration-200">
 
@@ -80,8 +91,8 @@
             </svg>
           </div>
           <div>
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">StaffPrep</h1>
-            <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">L6+ High-Level Architecture Handbook</p>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">PatternHLD</h1>
+            <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">High-Level Architecture Handbook</p>
           </div>
         </div>
       </div>
@@ -184,7 +195,7 @@
   <script>
     /**
      * ============================================================================
-     * STAFF-LEVEL HIGH-LEVEL ARCHITECTURE DATASET (10 PATTERNS, 40 PROBLEMS)
+     * HIGH-LEVEL ARCHITECTURE DATASET (10 PATTERNS, 40 PROBLEMS)
      * ============================================================================
      */
     const PATTERNS = [
@@ -227,7 +238,7 @@
           'Requirement to add/remove nodes dynamically with minimal cache invalidation or data migration.',
           'Skewed traffic / celebrity keys causing hot partitions.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Virtual Nodes (vnodes): Assign 100–200 vnodes per physical machine to reduce standard deviation of load distribution and support heterogeneous hardware.',
           'Cascading Failure Risk: Without vnodes, if node A dies, 100% of A\'s load shifts to B, potentially killing B. With vnodes, A\'s load is spread evenly across the entire cluster.',
           'Hot Keys: Consistent hashing does NOT solve hot keys (e.g., celebrity profiles). Solve with key salting (e.g., key#0..9), local L1 caching, or read-replicas.',
@@ -248,7 +259,7 @@
           {
             id: 'ch-1',
             title: 'Design a Distributed Key-Value Store (Dynamo-style)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Amazon DynamoDB', 'Cassandra', 'Riak'],
             statement: 'Design a highly available, horizontally scalable distributed KV store supporting 1M+ QPS with tunable consistency and automatic failover.',
             constraints: '99.99% availability, p99 latency < 10ms, multi-AZ fault tolerance.',
@@ -289,7 +300,7 @@
           {
             id: 'ch-2',
             title: 'Mitigating Hot Shards in a Global Social Feed / Counter',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['X (Twitter)', 'Instagram', 'TikTok'],
             statement: 'Your sharded database experiences 100x traffic spikes on specific celebrity user IDs, saturating single shard CPU while other shards sit at 5% utilization.',
             constraints: 'Must preserve acceptable read latency and eventual accuracy without manual resharding.',
@@ -364,7 +375,7 @@ Phase 4 (Atomic Cutover ~20ms):
           {
             id: 'ch-4',
             title: 'Design Discord\'s Trillion-Message Storage Partitioning',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Discord', 'ScyllaDB', 'Slack'],
             statement: 'Design the storage partitioning and read path for Discord storing trillions of messages where giant gaming servers have millions of users reading the exact same active channel simultaneously.',
             constraints: 'Unbounded channel history, p99 read < 15ms, survive viral channel read storms.',
@@ -439,7 +450,7 @@ Phase 4 (Atomic Cutover ~20ms):
           'Sub-20ms p99 read latency requirements at millions of QPS.',
           'Spiky traffic or synchronized TTL expirations threatening to crush the origin database.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Cache Stampede (Thundering Herd): Solve with Request Coalescing (Singleflight), Lease tokens (only 1 client recomputes), or Probabilistic Early Expiration (XFetch).',
           'Stale-Set Race Condition: Client A reads stale DB value, gets paused; Client B updates DB and deletes cache; Client A wakes up and writes stale value into cache. Solve with Memcache Leases or versioned CAS.',
           'Negative Caching: Cache "NOT_FOUND" tombstones with short TTLs (30-60s) to block Cache Penetration attacks targeting non-existent keys.',
@@ -460,7 +471,7 @@ Phase 4 (Atomic Cutover ~20ms):
           {
             id: 'cr-1',
             title: 'Design a Global Social Feed (Hybrid Fan-Out)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['X (Twitter)', 'Instagram', 'LinkedIn'],
             statement: 'Design a home timeline service (X/Instagram scale) for 500M DAU where normal users have ~200 followers and celebrities have 50M+ followers.',
             constraints: 'Timeline load p99 < 150ms, post visibility < 5s, tolerate celebrity burst traffic.',
@@ -502,7 +513,7 @@ READ PATH:             +---------> [K-Way Merge & ML Rank] <------+
           {
             id: 'cr-2',
             title: 'Preventing Cache Stampedes & Hot-Key Meltdowns',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Amazon', 'Flipkart', 'Reddit'],
             statement: 'A viral product page cached with a 5-minute TTL expires while receiving 200k RPS. All 200k requests miss simultaneously and crash the backing Postgres cluster. Architect a resilient caching layer.',
             constraints: 'Must maintain sub-10ms latency during expiration and protect DB from > 50 concurrent recomputes.',
@@ -569,7 +580,7 @@ READ PATH:             +---------> [K-Way Merge & ML Rank] <------+
           {
             id: 'cr-4',
             title: 'Design Netflix Global Content & Metadata Caching',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Netflix', 'YouTube', 'Spotify'],
             statement: 'Design the caching architecture for Netflix serving 280M subscribers with instant homepage personalization and zero-buffering 4K video playback globally.',
             constraints: 'Homepage p99 < 100ms, 100+ Tbps peak video egress, survive AWS AZ failures.',
@@ -641,7 +652,7 @@ SPATIAL INDEX (Uber H3 / Geohash):         SEARCH (Document-Partitioned):
           'Location-based matching, nearby drivers/restaurants -> Geospatial Index (Geohash, QuadTree, Uber H3 / Google S2).',
           'Full-text search, faceted filtering, or ranking -> Distributed Inverted Index (Elasticsearch / Lucene).'
         ],
-        staffNuances: [
+        advancedNuances: [
           'LSM-Tree Write/Read Amplification: Compaction (Leveled vs Size-Tiered) consumes disk IOPS and causes p99 tail latency spikes. Bloom Filters in RAM prevent unnecessary SSTable disk reads on point lookups.',
           'Geohash Boundary Problem: Two physically adjacent points can have completely different geohash prefixes; always query the target cell + all 8 neighboring cells (or use Uber H3 hexagons for uniform neighbor distances).',
           'Distributed Search Pagination: Deep pagination (FROM 10000 SIZE 20) forces every shard to sort 10,020 docs (O(Shards * Offset)). Always use cursor-based Search After instead.',
@@ -662,7 +673,7 @@ SPATIAL INDEX (Uber H3 / Geohash):         SEARCH (Document-Partitioned):
           {
             id: 'se-1',
             title: 'Design a Global Ride-Sharing Location Engine (Uber / H3)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Uber', 'Lyft', 'Ola'],
             statement: 'Design the geospatial ingestion and matching backend for 5M active drivers emitting GPS pings every 4 seconds (1.25M writes/sec) and riders querying nearby drivers within 3km.',
             constraints: 'Location freshness < 5s, nearby query p99 < 50ms, handle dense cities (NYC/Bengaluru) vs rural areas.',
@@ -701,7 +712,7 @@ Rider Request ---> [Dispatch / Matching Engine] ---> [ETA Routing (OSRM)]
           {
             id: 'se-2',
             title: 'Design a Petabyte-Scale Metrics & Observability Platform',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Datadog', 'Prometheus', 'Grafana Mimir'],
             statement: 'Design a Prometheus/Datadog-style Time-Series Database (TSDB) ingesting 50M metric data points/sec with real-time alerting and 1-year historical dashboard queries.',
             constraints: 'High write throughput, 10x+ storage compression, sub-second dashboard rendering.',
@@ -843,7 +854,7 @@ QUERY (READ) SIDE:          [Elasticsearch Sync]                       [Redis / 
           'Complex read queries (joins, aggregations, full-text search) slowing down OLTP write DB -> CQRS.',
           'Multi-service workflows requiring eventual consistency without distributed 2PC -> Saga Pattern.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Dual-Write Anti-Pattern: Writing to Postgres and then calling kafka.send() fails if the app crashes between the two. Always use Transactional Outbox + Debezium CDC.',
           'CQRS Eventual Consistency UX: Users expect to "read their own writes". Mitigate lag with optimistic UI updates, version-token polling, or routing recent-write reads to the primary DB.',
           'Schema Evolution: Enforce backward/forward compatibility with Protobuf/Avro + Schema Registry so consumers never break on producer deployments.',
@@ -864,7 +875,7 @@ QUERY (READ) SIDE:          [Elasticsearch Sync]                       [Redis / 
           {
             id: 'ed-1',
             title: 'Eliminating Dual-Writes with Transactional Outbox & CDC',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Shopify', 'Stripe', 'Airbnb'],
             statement: 'Your Order Service updates Postgres and publishes an OrderCreated event to Kafka. Occasionally, orders are saved in Postgres but never published to Kafka (or vice versa), causing ghost orders.',
             constraints: 'Must guarantee 100% consistency between DB state and Kafka events.',
@@ -903,7 +914,7 @@ QUERY (READ) SIDE:          [Elasticsearch Sync]                       [Redis / 
           {
             id: 'ed-2',
             title: 'Design a Global E-Commerce Search & Inventory Sync (CQRS)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Amazon', 'Flipkart', 'Shopify'],
             statement: 'Design the architecture for a product catalog with 100M items where merchants update prices/inventory frequently, and shoppers run complex faceted full-text searches at 200k QPS.',
             constraints: 'Search latency < 50ms, price/inventory updates reflected within 2 seconds.',
@@ -960,7 +971,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
    - Orchestrator transitions Saga to COMPENSATING state.
    - Executes CancelFlight (must be idempotent and retried until it succeeds).
 
-3. STAFF-LEVEL ISOLATION MITIGATION:
+3. ISOLATION MITIGATION:
    - Because Sagas lack Isolation (I in ACID), another user could see a "PENDING" reservation.
    - Use "Semantic Locks": mark records as APPROVAL_PENDING until the final pivot transaction (Payment) succeeds, then confirm all reservations.`,
             interviewDeepDives: [
@@ -971,7 +982,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'ed-4',
             title: 'Design Uber Eats / DoorDash Real-Time Order Lifecycle',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Uber Eats', 'DoorDash', 'Swiggy'],
             statement: 'Design the event-driven order management system coordinating Customers, Restaurants, Payment, and Delivery Drivers through 10+ order states with live status tracking.',
             constraints: '50k active orders/min peak, strict valid state transitions, independent fan-out to 3 apps.',
@@ -1040,9 +1051,9 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           'Retry storms amplifying partial outages into total system meltdowns.',
           'Downstream database saturation causing thread-pool exhaustion upstream.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Redis Race Conditions: Never do GET -> check -> INCR in separate round-trips. Use a single atomic Redis Lua script.',
-          'Global vs Local Rate Limiting: Strict global sync on every request adds latency. Staff approach: allocate local token batches (e.g., 50 tokens) to edge nodes and sync asynchronously (eventually consistent, sub-ms overhead).',
+          'Global vs Local Rate Limiting: Strict global sync on every request adds latency. A practical approach: allocate local token batches (e.g., 50 tokens) to edge nodes and sync asynchronously (eventually consistent, sub-ms overhead).',
           'Retry Budgets + Exponential Backoff with Full Jitter: Cap retries to <= 10% of total traffic to prevent retry storms.',
           'Goodput Collapse: Without load shedding, a saturated server spends 100% of CPU processing requests whose clients already timed out (0% goodput).'
         ],
@@ -1061,7 +1072,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'rl-1',
             title: 'Design a Distributed Rate Limiter (10M+ RPS)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Stripe', 'Cloudflare', 'AWS API Gateway'],
             statement: 'Design a globally distributed API rate limiter supporting per-user and per-API-key quotas across multiple regions with < 2ms added latency.',
             constraints: '10M RPS globally, fail-open on Redis outage, minimal cross-region chatter.',
@@ -1096,7 +1107,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'rl-2',
             title: 'Preventing Cascading Failures & Retry Storms',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Netflix', 'Amazon', 'Google SRE'],
             statement: 'A downstream payment service slows down from 50ms to 2s. Upstream callers time out and retry, causing 5x traffic and crashing the entire microservices mesh. How do you architect resilience?',
             constraints: 'Must recover automatically once downstream stabilizes.',
@@ -1164,7 +1175,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'rl-4',
             title: 'Design Ticketmaster Virtual Waiting Room & Flash-Sale Shaping',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Ticketmaster', 'BookMyShow', 'Nike SNKRS'],
             statement: '10 Million fans hit "Buy Tickets" at 10:00:00 AM for a 50,000-seat stadium concert. Protect the downstream seat-booking and payment databases from instant collapse.',
             constraints: 'Fair FIFO admission, zero bot scalping, backend DB capped at 5k TPS.',
@@ -1237,7 +1248,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           'Global user base needing < 100ms latency in US, EU, and APAC simultaneously.',
           'Strict Data Residency laws (GDPR, RBI) mandating PII stays within regional borders.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Control Plane vs Data Plane Separation: Keep the Data Plane statically stable so it continues serving traffic even if the Control Plane (deployments, config pushes) suffers a global outage.',
           'Failover Thundering Herd: If US-East dies and shifts 100% of traffic to US-West, US-West will collapse unless pre-provisioned with N+1 headroom and automated load shedding.',
           'Conflict Resolution: Avoid blind Last-Write-Wins (LWW) with wall clocks due to NTP skew; prefer Home-Region Pinning (user writes route to their home region) or CRDTs.',
@@ -1258,7 +1269,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'mr-1',
             title: 'Design a Multi-Region Active-Active User & Auth System',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Auth0 / Okta', 'Google', 'Meta'],
             statement: 'Design a global authentication and user-profile system serving 1B users across US, EU, and APAC with < 50ms read latency and automatic regional failover.',
             constraints: 'Must survive full AWS region loss; password changes/token revocations must propagate quickly.',
@@ -1292,7 +1303,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'mr-2',
             title: 'Cell-Based Architecture for Blast Radius Isolation',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['AWS', 'Slack', 'DoorDash'],
             statement: 'A bad config push or poison-pill tenant recently brought down your entire global SaaS platform. Re-architect the system so any failure impacts at most 1% of customers.',
             constraints: 'Independent scaling, zero shared mutable state between cells, seamless tenant migration.',
@@ -1357,7 +1368,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'mr-4',
             title: 'Design Netflix Multi-Region Active-Active Failover (Chaos Kong)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Netflix', 'Spotify', 'Cloudflare'],
             statement: 'US-East experiences a complete AWS outage affecting 33% of Netflix\'s global traffic. Design the failover architecture to evacuate 100% of US-East traffic to US-West and EU-West in under 7 minutes with zero playback interruption.',
             constraints: 'RTO < 7 mins, zero data loss of viewing bookmarks, prevent secondary region overload.',
@@ -1428,7 +1439,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           'Sub-second fraud detection or anomaly scoring over sliding time windows.',
           'Need to reprocess historical events after fixing a bug without maintaining separate batch + stream codebases (Kappa Architecture).'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Event Time vs Processing Time: Mobile clients go offline in tunnels and flush events 10 minutes late. Always window by Event Time with Watermarks + Allowed Lateness + Side Outputs for very late events.',
           'Flink Checkpointing (Chandy-Lamport): Distributed snapshots inject barrier markers into the stream to checkpoint RocksDB operator state to S3 without stopping the world.',
           'Skewed Keys in Window Aggregations: If one ad_id gets 50% of clicks, a single Flink task OOMs. Solve with Two-Stage (Local Pre-Aggregation + Global Merge) salted keys.',
@@ -1449,7 +1460,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'sp-1',
             title: 'Design a Real-Time Ad Click Aggregation & Billing Pipeline',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Google Ads', 'Meta Ads', 'Amazon Ads'],
             statement: 'Design a system ingesting 2M ad clicks/sec that powers real-time advertiser dashboards (< 10s lag) and auditable, exact financial billing.',
             constraints: 'Zero double-billing on retries, handle late-arriving mobile clicks up to 1 hour, survive worker crashes.',
@@ -1484,7 +1495,7 @@ Shopper Checkout          -> [Direct Read from Postgres Write Model (Exact Stock
           {
             id: 'sp-2',
             title: 'Design a Real-Time Fraud Detection & Scoring Engine',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Stripe Radar', 'Visa', 'Razorpay'],
             statement: 'Score every credit card transaction in < 100ms using both real-time velocity features (e.g., "distinct countries in last 10 mins") and ML models.',
             constraints: '50k TPS peak, p99 < 100ms end-to-end, fail-safe fallback if ML service degrades.',
@@ -1552,7 +1563,7 @@ SYNC CRITICAL PATH (< 100ms):                               v
           {
             id: 'sp-4',
             title: 'Design YouTube Real-Time View Counter & Top-K Trending',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['YouTube', 'TikTok', 'Twitch'],
             statement: 'Design a real-time analytics pipeline for 5M video views/sec that displays live view counts, unique viewer estimates, and Top-100 Trending Videos per country over a sliding 1-hour window.',
             constraints: 'Handle viral videos (500k views/sec on 1 video), < 5s lag, bounded RAM.',
@@ -1617,7 +1628,7 @@ SYNC CRITICAL PATH (< 100ms):                               v
           'Preventing double-charging in payments or duplicate order creation -> Idempotency Keys + DB unique constraints.',
           'Distributed mutual exclusion over shared storage -> Lease + Fencing Token.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Why Redlock / naive Redis locks fail for correctness: If Client A acquires a lock, hits a 10s GC pause, lock expires, Client B acquires it, and A wakes up and writes — data is corrupted. Solution: Storage layer MUST validate a monotonic Fencing Token.',
           'True "Exactly-Once Delivery" is impossible over an unreliable network; we achieve "Exactly-Once Processing" via At-Least-Once Delivery + Idempotent Consumer.',
           'Avoid distributed 2PC (Two-Phase Commit) across microservices due to blocking coordinator failures; prefer Saga Pattern or Transactional Outbox.',
@@ -1638,7 +1649,7 @@ SYNC CRITICAL PATH (< 100ms):                               v
           {
             id: 'cl-1',
             title: 'Design an Idempotent Payment Processing System',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Stripe', 'Adyen', 'Razorpay'],
             statement: 'Design a payment API where mobile clients frequently retry due to flaky networks, and external payment gateways (Stripe/Adyen) may time out after charging the card.',
             constraints: 'Zero double charges, full auditability, high availability.',
@@ -1675,7 +1686,7 @@ SYNC CRITICAL PATH (< 100ms):                               v
           {
             id: 'cl-2',
             title: 'Distributed Locking with Fencing Tokens',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Google Chubby', 'etcd / Kubernetes', 'Martin Kleppmann'],
             statement: 'Multiple worker nodes compete to compact and write a shared file to object storage. Explain why a simple TTL lock in Redis is unsafe and design a provably safe locking protocol.',
             constraints: 'Must survive arbitrary process GC pauses and clock skew.',
@@ -1736,7 +1747,7 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
           {
             id: 'cl-4',
             title: 'Design Ticketmaster / Airbnb Seat & Inventory Reservation',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Ticketmaster', 'Airbnb', 'BookMyShow'],
             statement: 'Design the seat-locking and booking subsystem where 50,000 fans click the exact same front-row concert seat simultaneously, hold it for 10 minutes during checkout, and must never double-book.',
             constraints: 'Zero double-booking, automatic seat release on cart abandonment, high concurrency.',
@@ -1808,7 +1819,7 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
           'Collaborative document/whiteboard editing (Google Docs, Figma) with offline support.',
           'Live video chat or sports ticker broadcasting to 1M+ concurrent viewers.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Presence Fan-Out Storm: Broadcasting "User X is online" to 5,000 friends on every reconnect kills clusters. Use lazy pull-on-view for large groups, debounce reconnects (30s grace window), and batch heartbeats.',
           'WebSocket Reconnect Thundering Herd: If a Gateway crashes and drops 200k sockets, all 200k clients reconnect at once. Enforce client-side exponential backoff + jitter.',
           'Message Ordering: Wall-clock timestamps drift across clients. Use per-conversation monotonic Sequence IDs (or Hybrid Logical Clocks / Snowflake IDs) so clients detect gaps and fetch missing messages.',
@@ -1829,7 +1840,7 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
           {
             id: 'rc-1',
             title: 'Design a Global Messaging Platform (WhatsApp / Slack)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['WhatsApp', 'Slack', 'Telegram'],
             statement: 'Design a real-time chat system supporting 100M concurrent WebSocket connections, 1:1 and 1,000-member group chats, read receipts, and multi-device sync.',
             constraints: 'Message delivery < 100ms, strict per-chat ordering, guaranteed offline delivery.',
@@ -1865,7 +1876,7 @@ Worker 1 wakes up -------------------> [Storage: If 33 > max(34) -> REJECT 412!]
           {
             id: 'rc-2',
             title: 'Design a Collaborative Document Editor (OT vs CRDT)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Google Docs', 'Figma', 'Notion'],
             statement: 'Design a real-time collaborative editor (Google Docs / Figma) where 100 concurrent users edit the same document simultaneously, including intermittent offline edits.',
             constraints: 'Sub-50ms local typing feel, deterministic convergence across all clients, full version history.',
@@ -1934,7 +1945,7 @@ User B (Local Optimistic Edit) --(Op Delta)-->           |
           {
             id: 'rc-4',
             title: 'Design WhatsApp / Slack Presence & Typing Indicators at Scale',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['WhatsApp', 'Slack', 'Discord'],
             statement: 'Design the "Online / Last Seen" presence indicator and "User is typing..." system for 100M concurrent users without triggering broadcast storms on flaky mobile networks.',
             constraints: 'Tolerate rapid mobile tunnel disconnects, avoid O(N^2) fan-out in 50k-member workspaces.',
@@ -2001,7 +2012,7 @@ DURABLE WORKFLOW (Temporal):
           'Long-running multi-step business workflows (days/weeks) that must survive server restarts -> Durable Execution.',
           'Multi-tenant background job processing where one huge customer must not starve small customers.'
         ],
-        staffNuances: [
+        advancedNuances: [
           'Why DB Polling (SELECT ... FOR UPDATE SKIP LOCKED) breaks at huge scale: High index contention and lock thrashing. Partition timers into Time Buckets (e.g., 1-minute shards) or use Hierarchical Timing Wheels in memory backed by a durable log.',
           'Visibility Timeout vs Heartbeat: Static 30s timeouts fail for variable-length jobs (either too short -> duplicate runs, or too long -> slow crash recovery). Use short leases + async worker heartbeats.',
           'Noisy Neighbor Starvation: A single FIFO queue lets Tenant A enqueue 1M jobs and block Tenant B for hours. Use Shuffle Sharding or Deficit Round-Robin (DRR) fair queuing.',
@@ -2022,7 +2033,7 @@ DURABLE WORKFLOW (Temporal):
           {
             id: 'ds-1',
             title: 'Design a Distributed Delayed Job & Cron Scheduler',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Airbnb', 'AWS EventBridge', 'Uber'],
             statement: 'Design a distributed scheduler supporting 100M active delayed jobs (delays from 5 seconds to 1 year) firing with < 1 second jitter at 100k executions/sec.',
             constraints: 'Zero lost timers on node crash, exact-time-ish firing, horizontal scalability.',
@@ -2057,7 +2068,7 @@ DURABLE WORKFLOW (Temporal):
           {
             id: 'ds-2',
             title: 'Design a Durable Workflow Engine (Temporal-style)',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Temporal', 'Uber Cadence', 'Netflix Conductor'],
             statement: 'Design a workflow orchestration platform where developers write multi-step business workflows (e.g., 30-day onboarding drip or order fulfillment) that seamlessly resume after crashes or deployments.',
             constraints: 'Workflows can sleep for weeks, survive arbitrary worker restarts, guarantee deterministic replay.',
@@ -2125,7 +2136,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
           {
             id: 'ds-4',
             title: 'Design an Automated Subscription Billing & Payout Engine',
-            difficulty: 'Staff',
+            difficulty: 'Advanced',
             companyTags: ['Stripe Billing', 'Uber Payouts', 'Airbnb'],
             statement: 'Design a recurring billing and host/driver payout engine handling 50M monthly subscriptions with smart dunning retries (Day 1, 3, 7), proration, and zero duplicate charges.',
             constraints: 'Must survive mid-cycle crashes, handle month-end spikes (1st of month), exact ledger auditability.',
@@ -2272,7 +2283,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
           return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
         case 'Hard':
           return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
-        case 'Staff':
+        case 'Advanced':
           return 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20';
         default:
           return 'bg-slate-500/10 text-slate-500 border-slate-500/20';
@@ -2545,7 +2556,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
               </div>
             </div>
 
-            <!-- Two-Column Grid: Signal Triggers & Staff-Level Nuances -->
+            <!-- Two-Column Grid: Signal Triggers & Advanced Nuances -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- Signal Triggers -->
               <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80">
@@ -2563,14 +2574,14 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                 </ul>
               </div>
 
-              <!-- Staff-Level Nuances -->
+              <!-- Advanced Nuances -->
               <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80">
                 <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-3 flex items-center gap-2">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  Staff-Level Nuances &amp; Tradeoffs
+                  Advanced Nuances &amp; Tradeoffs
                 </h3>
                 <ul class="space-y-2.5">
-                  ${pattern.staffNuances.map(nuance => `
+                  ${pattern.advancedNuances.map(nuance => `
                     <li class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-2.5">
                       <span class="text-amber-500 mt-1 shrink-0">★</span>
                       <span>${escapeHtml(nuance)}</span>
@@ -2625,7 +2636,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
               Curated System Design Problems
               <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${pattern.problems.length}</span>
             </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Includes scale numbers, architecture diagrams, data flows, and Staff-level follow-ups.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Includes scale numbers, architecture diagrams, data flows, and advanced follow-ups.</p>
           </div>
 
           <!-- Active Recall Mode Toggle -->
@@ -2791,14 +2802,14 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                 `}
               </div>
 
-              <!-- Staff-Level Interview Follow-Ups -->
+              <!-- Advanced Interview Follow-Ups -->
               ${prob.interviewDeepDives && prob.interviewDeepDives.length ? `
                 <div class="rounded-xl border border-amber-200/70 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-950/15 overflow-hidden">
                   ${showFollowups ? `
                     <div class="p-4 fade-in">
                       <div class="flex items-center justify-between mb-2.5">
                         <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                          Staff-Level Interview Follow-Ups &amp; Bottlenecks
+                          Advanced Interview Follow-Ups &amp; Bottlenecks
                         </span>
                         ${state.recallMode ? `<button onclick="toggleReveal('${prob.id}', 'followups')" class="text-[11px] text-slate-500 hover:text-slate-300">Hide</button>` : ''}
                       </div>
@@ -2815,7 +2826,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                     <button onclick="toggleReveal('${prob.id}', 'followups')" class="w-full p-3.5 text-left flex items-center justify-between hover:bg-amber-100/40 dark:hover:bg-amber-500/10 transition-colors">
                       <span class="text-xs font-mono font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Reveal Staff-Level Interview Follow-Ups (${prob.interviewDeepDives.length})
+                        Reveal Advanced Interview Follow-Ups (${prob.interviewDeepDives.length})
                       </span>
                       <span class="text-[11px] text-slate-500 dark:text-slate-400">Hidden in Recall Mode</span>
                     </button>

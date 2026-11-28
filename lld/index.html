@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LLD Revision Hub</title>
+  <title>PatternLLD</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -57,6 +57,17 @@
       animation: fadeIn 0.22s ease-out forwards;
     }
   </style>
+  <style>
+    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
+    html.dark body { background: var(--page); color: #e2e8f0; }
+    html.dark aside, html.dark header { background-color: rgba(14,20,34,.96); border-color: var(--line); }
+    html.dark #main-content { background: var(--page); }
+    html.dark main [class~="bg-white"], html.dark main [class~="bg-slate-50"] { background-color: var(--panel); border-color: var(--line); }
+    html.dark input, html.dark textarea { color-scheme: dark; }
+    ::selection { background: rgba(56,189,248,.28); color: #e0f2fe; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
 
@@ -77,7 +88,7 @@
               LLD
             </div>
             <div>
-              <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-tight">LLD Revision Hub</h1>
+              <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-tight">PatternLLD</h1>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Low-Level Design Patterns &amp; Practice</p>
             </div>
           </div>

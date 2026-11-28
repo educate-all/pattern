@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PatternDSA — Coding Revision (50 Problems)</title>
+  <title>PatternDSA</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts with clean system fallbacks -->
@@ -40,6 +40,17 @@
     .tok-type    { color: #38bdf8; }
     .tok-number  { color: #fbbf24; }
     .tok-macro   { color: #f472b6; }
+  </style>
+  <style>
+    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
+    body { background: var(--page); color: #e2e8f0; }
+    #sidebar { background: rgba(14,20,34,.96); border-color: var(--line); }
+    #sidebar > div, main > div { border-color: var(--line); }
+    main > div:first-child { background: rgba(8,11,20,.92); border-color: var(--line); }
+    input, textarea { color-scheme: dark; }
+    ::selection { background: rgba(99,102,241,.32); color: #e0e7ff; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
   </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden">
@@ -234,7 +245,7 @@ int slidingWindow(const string& s, int k) {
             coreIdea: "Track `missing` characters needed from `t` in a 128-int array. Expand `right` until `missing == 0`, then greedily advance `left` while `missing == 0` to record the minimum window.",
             time: "O(|s| + |t|)",
             space: "O(1)",
-            l6FollowUp: "How would you run this over a petabyte distributed log stream where `t` has 10⁴ unique tokens? Maintain a linked hash map or min-heap of last-seen timestamps per required token to evict the oldest token in O(log |t|).",
+            followUp: "How would you run this over a petabyte distributed log stream where `t` has 10⁴ unique tokens? Maintain a linked hash map or min-heap of last-seen timestamps per required token to evict the oldest token in O(log |t|).",
             cpp: `#include <string>
 #include <climits>
 using namespace std;
@@ -296,7 +307,7 @@ class Solution:
             coreIdea: "Expand `right` and increment `freq[s[right]]`. Whenever `freq.size() > k`, shrink `left` and erase characters whose count hits 0. Update max length at every step.",
             time: "O(N)",
             space: "O(K)",
-            l6FollowUp: "What if `s` is a disk-backed character stream and you cannot randomly access `s[left]`? Store a Doubly Linked List + HashMap (LRU-style) of `(char -> lastSeenIndex)` to jump `left` directly to `minLastSeen + 1` in O(1).",
+            followUp: "What if `s` is a disk-backed character stream and you cannot randomly access `s[left]`? Store a Doubly Linked List + HashMap (LRU-style) of `(char -> lastSeenIndex)` to jump `left` directly to `minLastSeen + 1` in O(1).",
             cpp: `#include <string>
 #include <unordered_map>
 #include <algorithm>
@@ -348,7 +359,7 @@ class Solution:
             coreIdea: "Exact-K isn't monotonic for shrinking, so use the identity `exact(K) = atMost(K) - atMost(K - 1)`. For `atMost(K)`, every valid window `[left, right]` contributes `right - left + 1` subarrays ending at `right`.",
             time: "O(N)",
             space: "O(N)",
-            l6FollowUp: "Can you compute this in a single pass without calling `atMost` twice? Maintain two left pointers (`leftFar` for `atMost(K)` and `leftNear` for `atMost(K-1)`) so each `right` adds `leftNear - leftFar`.",
+            followUp: "Can you compute this in a single pass without calling `atMost` twice? Maintain two left pointers (`leftFar` for `atMost(K)` and `leftNear` for `atMost(K-1)`) so each `right` adds `leftNear - leftFar`.",
             cpp: `#include <vector>
 #include <unordered_map>
 using namespace std;
@@ -406,7 +417,7 @@ class Solution:
             coreIdea: "Water at `i` is `min(maxLeft[i], maxRight[i]) - height[i]`. With two pointers `l, r`, if `height[l] <= height[r]`, then `leftMax` is guaranteed to be the bottleneck at `l` regardless of unseen taller bars to the right.",
             time: "O(N)",
             space: "O(1)",
-            l6FollowUp: "Extend to a 2D terrain matrix (Trapping Rain Water II). Push all perimeter cells into a min-heap and run multi-source Dijkstra inward, tracking the max boundary height encountered.",
+            followUp: "Extend to a 2D terrain matrix (Trapping Rain Water II). Push all perimeter cells into a min-heap and run multi-source Dijkstra inward, tracking the max boundary height encountered.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -454,7 +465,7 @@ class Solution:
             coreIdea: "A window `[left, right]` is valid iff `(right - left + 1) - maxFreq <= k`. Key insight: we never need to decrement `maxFreq` when shrinking, because a smaller `maxFreq` can never produce a longer window than our historical best.",
             time: "O(N)",
             space: "O(1)",
-            l6FollowUp: "What if the alphabet is full Unicode (10⁵ distinct symbols) instead of 26 uppercase letters? Use a hash map for counts; the non-decreasing `maxFreq` trick still keeps the algorithm strictly O(N) without needing a heap.",
+            followUp: "What if the alphabet is full Unicode (10⁵ distinct symbols) instead of 26 uppercase letters? Use a hash map for counts; the non-decreasing `maxFreq` trick still keeps the algorithm strictly O(N) without needing a heap.",
             cpp: `#include <string>
 #include <algorithm>
 using namespace std;
@@ -530,7 +541,7 @@ long long minFeasible(long long lo, long long hi, auto feasible) {
             coreIdea: "Binary search the partition index `i` in the smaller array `A`. The cut in `B` is fixed at `j = (m + n + 1) / 2 - i`. A valid median cut satisfies `A[i-1] <= B[j]` and `B[j-1] <= A[i]`.",
             time: "O(log(min(M, N)))",
             space: "O(1)",
-            l6FollowUp: "How do you find the median across K sorted arrays sharded across K machines? Binary search on the value range `[globalMin, globalMax]` and issue parallel RPCs to count elements `<= mid` on each shard.",
+            followUp: "How do you find the median across K sorted arrays sharded across K machines? Binary search on the value range `[globalMin, globalMax]` and issue parallel RPCs to count elements `<= mid` on each shard.",
             cpp: `#include <vector>
 #include <climits>
 #include <algorithm>
@@ -588,7 +599,7 @@ class Solution:
             coreIdea: "Answer lies in `[max(nums), sum(nums)]`. For a candidate max-sum `mid`, greedily pack elements into the current subarray until exceeding `mid`, then start a new subarray. Feasible if total subarrays <= k.",
             time: "O(N log(Sum))",
             space: "O(1)",
-            l6FollowUp: "What if `nums` contains negative numbers? Greedy feasibility loses monotonicity; switch to DP `dp[i][j]` with prefix sums in O(N²·K).",
+            followUp: "What if `nums` contains negative numbers? Greedy feasibility loses monotonicity; switch to DP `dp[i][j]` with prefix sums in O(N²·K).",
             cpp: `#include <vector>
 #include <algorithm>
 #include <numeric>
@@ -651,7 +662,7 @@ class Solution:
             coreIdea: "Search `[max(weights), sum(weights)]`. Greedily load packages onto the current day's ship until the next package overflows `mid`, incrementing the day count.",
             time: "O(N log(Sum))",
             space: "O(1)",
-            l6FollowUp: "If packages can be reordered arbitrarily, this becomes NP-hard Bin Packing. In production logistics, use First-Fit Decreasing (FFD) or integer linear programming (ILP) with time limits.",
+            followUp: "If packages can be reordered arbitrarily, this becomes NP-hard Bin Packing. In production logistics, use First-Fit Decreasing (FFD) or integer linear programming (ILP) with time limits.",
             cpp: `#include <vector>
 #include <algorithm>
 #include <numeric>
@@ -713,7 +724,7 @@ class Solution:
             coreIdea: "At any `mid`, at least one half `[lo, mid]` or `[mid, hi]` is strictly sorted. Check which half is sorted (`nums[lo] <= nums[mid]`), then test if `target` falls within that sorted half's range.",
             time: "O(log N)",
             space: "O(1)",
-            l6FollowUp: "What if duplicates are allowed (Search in Rotated Sorted Array II)? When `nums[lo] == nums[mid] == nums[hi]`, you cannot tell which half is sorted, so shrink `lo++` and `hi--`, degrading worst-case time to O(N).",
+            followUp: "What if duplicates are allowed (Search in Rotated Sorted Array II)? When `nums[lo] == nums[mid] == nums[hi]`, you cannot tell which half is sorted, so shrink `lo++` and `hi--`, degrading worst-case time to O(N).",
             cpp: `#include <vector>
 using namespace std;
 
@@ -765,7 +776,7 @@ class Solution:
             coreIdea: "Sort `nums`. Binary search the distance `mid` in `[0, nums.back() - nums[0]]`. Count pairs with distance `<= mid` in O(N) using a sliding window (`while nums[r] - nums[l] > mid: l++`).",
             time: "O(N log N + N log(MaxDiff))",
             space: "O(1)",
-            l6FollowUp: "How would you find the k-th smallest pairwise Euclidean distance in 2D space? Sort by x-coordinate and use a sweep-line + spatial grid/BST to count pairs within radius `mid`.",
+            followUp: "How would you find the k-th smallest pairwise Euclidean distance in 2D space? Sort by x-coordinate and use a sweep-line + spatial grid/BST to count pairs within radius `mid`.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -864,7 +875,7 @@ int monotonicStackTemplate(const vector<int>& h) {
             coreIdea: "Maintain an increasing stack of indices. When `heights[i] < heights[st.top()]`, the popped bar's right boundary is `i` and left boundary is the new `st.top()` (or `-1`). Use a sentinel `0` at `i == n` to flush.",
             time: "O(N)",
             space: "O(N)",
-            l6FollowUp: "How would you compute this on a streaming histogram where bars arrive online and you need periodic queries? Use a Cartesian tree or segment tree with range-min queries.",
+            followUp: "How would you compute this on a streaming histogram where bars arrive online and you need periodic queries? Use a Cartesian tree or segment tree with range-min queries.",
             cpp: `#include <vector>
 #include <stack>
 #include <algorithm>
@@ -913,7 +924,7 @@ class Solution:
             coreIdea: "Keep a decreasing deque of indices. Evict `dq.front()` if `<= i - k`. Evict `dq.back()` while `nums[dq.back()] <= nums[i]` since smaller earlier elements can never be the max. `nums[dq.front()]` is the window max.",
             time: "O(N)",
             space: "O(K)",
-            l6FollowUp: "How do you compute sliding window max in a distributed stream processor (e.g., Flink) with out-of-order events? Use a Two-Stack Queue or a Segment Tree over fixed tumbling-window panes.",
+            followUp: "How do you compute sliding window max in a distributed stream processor (e.g., Flink) with out-of-order events? Use a Two-Stack Queue or a Segment Tree over fixed tumbling-window panes.",
             cpp: `#include <vector>
 #include <deque>
 using namespace std;
@@ -959,7 +970,7 @@ class Solution:
             coreIdea: "Contribution technique: `arr[mid]` is the minimum for `(mid - left) * (right - mid)` subarrays, where `left` is Previous Strictly Smaller and `right` is Next Smaller-or-Equal (asymmetry prevents duplicate double-counting).",
             time: "O(N)",
             space: "O(N)",
-            l6FollowUp: "Extend this to Sum of Subarray Ranges (`max - min` over all subarrays). Run this exact contribution pass twice (once for max, once for min) and subtract in O(N).",
+            followUp: "Extend this to Sum of Subarray Ranges (`max - min` over all subarrays). Run this exact contribution pass twice (once for max, once for min) and subtract in O(N).",
             cpp: `#include <vector>
 #include <stack>
 using namespace std;
@@ -1008,7 +1019,7 @@ class Solution:
             coreIdea: "Treat each row as the base of a histogram: `heights[c] = (matrix[r][c] == '1') ? heights[c] + 1 : 0`. Run Largest Rectangle in Histogram on `heights` for every row.",
             time: "O(R · C)",
             space: "O(C)",
-            l6FollowUp: "What if the matrix is sparse (10⁶ x 10⁶ with only 10⁴ '1's)? Compress coordinates or iterate only over active column intervals per row to avoid O(R·C) memory/time.",
+            followUp: "What if the matrix is sparse (10⁶ x 10⁶ with only 10⁴ '1's)? Compress coordinates or iterate only over active column intervals per row to avoid O(R·C) memory/time.",
             cpp: `#include <vector>
 #include <stack>
 #include <algorithm>
@@ -1071,7 +1082,7 @@ class Solution:
             coreIdea: "Maintain a monotonic decreasing stack of unresolved day indices. When `temperatures[i] > temperatures[st.top()]`, pop `prev` and set `ans[prev] = i - prev`.",
             time: "O(N)",
             space: "O(N)",
-            l6FollowUp: "Can you achieve O(1) auxiliary space (excluding output)? Iterate right-to-left and jump forward using already-computed `ans[j]` offsets (skip-list style jumps).",
+            followUp: "Can you achieve O(1) auxiliary space (excluding output)? Iterate right-to-left and jump forward using already-computed `ans[j]` offsets (skip-list style jumps).",
             cpp: `#include <vector>
 #include <stack>
 using namespace std;
@@ -1149,7 +1160,7 @@ void addNum(int x) {
             coreIdea: "Insert the head of each non-empty list into a min-heap keyed by `node->val`. Pop the smallest node, append to the output list, and push `node->next` if non-null.",
             time: "O(N log K)",
             space: "O(K)",
-            l6FollowUp: "How does this scale to external merge sort on 100GB of disk chunks with 4GB RAM? Use buffered I/O blocks per chunk and a K-way loser tree to minimize cache misses and disk seeks.",
+            followUp: "How does this scale to external merge sort on 100GB of disk chunks with 4GB RAM? Use buffered I/O blocks per chunk and a K-way loser tree to minimize cache misses and disk seeks.",
             cpp: `#include <vector>
 #include <queue>
 using namespace std;
@@ -1207,7 +1218,7 @@ class Solution:
             coreIdea: "Maintain max-heap `lo` and min-heap `hi` with invariant `lo.size() == hi.size()` or `lo.size() == hi.size() + 1`, and `lo.top() <= hi.top()`.",
             time: "O(log N) add, O(1) median",
             space: "O(N)",
-            l6FollowUp: "For petabyte-scale distributed telemetry streams where exact memory is impossible, use a mergeable quantile sketch like t-digest or DDSketch.",
+            followUp: "For petabyte-scale distributed telemetry streams where exact memory is impossible, use a mergeable quantile sketch like t-digest or DDSketch.",
             cpp: `#include <queue>
 #include <vector>
 using namespace std;
@@ -1254,7 +1265,7 @@ class MedianFinder:
             coreIdea: "Either simulate with a max-heap + cooldown queue, or use the direct greedy frame formula: `(maxFreq - 1) * (n + 1) + countOfMaxFreq`, bounded below by `tasks.size()`.",
             time: "O(N)",
             space: "O(1)",
-            l6FollowUp: "What if you must output the actual valid schedule order, or tasks have different cooldowns? You must use the max-heap + cooldown min-heap/queue simulation in O(N log Σ).",
+            followUp: "What if you must output the actual valid schedule order, or tasks have different cooldowns? You must use the max-heap + cooldown min-heap/queue simulation in O(N log Σ).",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -1288,7 +1299,7 @@ class Solution:
             coreIdea: "Sort projects by required capital ascending. In each of the k rounds, push all projects with `capital <= w` into a max-heap of profits, then pop the highest profit and add it to `w`.",
             time: "O(N log N)",
             space: "O(N)",
-            l6FollowUp: "What if projects also have deadlines or expire after a certain round? Maintain an indexed priority queue (or lazy-deletion heap) to evict expired projects before popping.",
+            followUp: "What if projects also have deadlines or expire after a certain round? Maintain an indexed priority queue (or lazy-deletion heap) to evict expired projects before popping.",
             cpp: `#include <vector>
 #include <queue>
 #include <algorithm>
@@ -1341,7 +1352,7 @@ class Solution:
             coreIdea: "Use a max-heap of `(count, char)`. Always pop the top two distinct characters (or hold the previously used char for 1 step) and append to result. Impossible if any char has `count > (n + 1) / 2`.",
             time: "O(N log Σ)",
             space: "O(Σ)",
-            l6FollowUp: "Generalize to 'Rearrange String k Distance Apart': hold popped characters in a FIFO cooldown queue of size k - 1 before pushing them back into the max-heap.",
+            followUp: "Generalize to 'Rearrange String k Distance Apart': hold popped characters in a FIFO cooldown queue of size k - 1 before pushing them back into the max-heap.",
             cpp: `#include <string>
 #include <queue>
 using namespace std;
@@ -1429,7 +1440,7 @@ vector<int> kahnTopo(int n, const vector<vector<int>>& adj, vector<int>& indeg) 
             coreIdea: "Build directed edges `b -> a` and track `indeg[a]`. Peel off 0-indegree nodes with Kahn's BFS; if fewer than `numCourses` are emitted, a cycle exists.",
             time: "O(V + E)",
             space: "O(V + E)",
-            l6FollowUp: "If we want the lexicographically smallest valid build order for deterministic CI/CD pipelines, replace the FIFO queue with a min-heap (`priority_queue`).",
+            followUp: "If we want the lexicographically smallest valid build order for deterministic CI/CD pipelines, replace the FIFO queue with a min-heap (`priority_queue`).",
             cpp: `#include <vector>
 #include <queue>
 using namespace std;
@@ -1485,7 +1496,7 @@ class Solution:
             coreIdea: "Compare adjacent words `w1, w2` at their first differing char `c1 != c2` to add edge `c1 -> c2`. Guard the invalid prefix case (`w1.size() > w2.size()` and `w1` starts with `w2`). Run Kahn's BFS.",
             time: "O(C) total chars",
             space: "O(1) (<= 26 chars)",
-            l6FollowUp: "How would you detect if the alien order is uniquely determined? Check that at every step of Kahn's BFS, `q.size() == 1`.",
+            followUp: "How would you detect if the alien order is uniquely determined? Check that at every step of Kahn's BFS, `q.size() == 1`.",
             cpp: `#include <vector>
 #include <string>
 #include <unordered_map>
@@ -1559,7 +1570,7 @@ class Solution:
             coreIdea: "Run Bidirectional BFS from `{beginWord}` and `{endWord}`, always expanding the smaller frontier set. This reduces the search space from `O(b^d)` to `O(b^(d/2))`.",
             time: "O(N · L²)",
             space: "O(N · L)",
-            l6FollowUp: "In a distributed dictionary service with 10M words, pre-index wildcard patterns (e.g., `h*t -> [hot, hat]`) in a sharded key-value store to avoid generating 26*L probes per hop.",
+            followUp: "In a distributed dictionary service with 10M words, pre-index wildcard patterns (e.g., `h*t -> [hot, hat]`) in a sharded key-value store to avoid generating 26*L probes per hop.",
             cpp: `#include <string>
 #include <vector>
 #include <unordered_set>
@@ -1631,7 +1642,7 @@ class Solution:
             coreIdea: "BFS on `(r, c, remK)`. Fast-path: if `k >= m + n - 2`, return `m + n - 2`. Prune states using `bestK[r][c]` = max remaining eliminations seen at `(r, c)`.",
             time: "O(M · N · K)",
             space: "O(M · N)",
-            l6FollowUp: "If obstacles have arbitrary destruction costs and you have a budget B, switch from BFS to A* search using Manhattan distance as an admissible heuristic.",
+            followUp: "If obstacles have arbitrary destruction costs and you have a budget B, switch from BFS to A* search using Manhattan distance as an admissible heuristic.",
             cpp: `#include <vector>
 #include <queue>
 #include <tuple>
@@ -1696,7 +1707,7 @@ class Solution:
             coreIdea: "Critical-path DP on a DAG using Kahn's topological sort: `finish[v] = max(finish[v], finish[u] + time[v])` for every edge `u -> v`. Answer is `max(finish)`.",
             time: "O(V + E)",
             space: "O(V + E)",
-            l6FollowUp: "If you only have K parallel workers (like a Bazel build cluster), this becomes NP-hard Precedence-Constrained Scheduling; use Critical Path Method (CPM) list scheduling with a priority queue.",
+            followUp: "If you only have K parallel workers (like a Bazel build cluster), this becomes NP-hard Precedence-Constrained Scheduling; use Critical Path Method (CPM) list scheduling with a priority queue.",
             cpp: `#include <vector>
 #include <queue>
 #include <algorithm>
@@ -1799,7 +1810,7 @@ struct DSU {
             coreIdea: "Run Dijkstra from `k` using a min-heap of `{dist, node}`. The answer is `max(dist[1..n])`, or `-1` if any node is unreachable.",
             time: "O((V + E) log V)",
             space: "O(V + E)",
-            l6FollowUp: "For point-to-point routing on a 10M-node road network, use Bidirectional Dijkstra or Contraction Hierarchies for sub-millisecond queries.",
+            followUp: "For point-to-point routing on a 10M-node road network, use Bidirectional Dijkstra or Contraction Hierarchies for sub-millisecond queries.",
             cpp: `#include <vector>
 #include <queue>
 #include <climits>
@@ -1866,7 +1877,7 @@ class Solution:
             coreIdea: "Run Bellman-Ford for exactly `k + 1` iterations. In each iteration, relax all edges using a snapshot `prevDist` into `currDist` so paths grow by at most 1 edge per round.",
             time: "O(K · E)",
             space: "O(V)",
-            l6FollowUp: "In a real flight search engine with time-dependent schedules and layover constraints, model flights as a Time-Expanded Graph and run multi-criteria Dijkstra (Pareto-optimal cost vs time).",
+            followUp: "In a real flight search engine with time-dependent schedules and layover constraints, model flights as a Time-Expanded Graph and run multi-criteria Dijkstra (Pareto-optimal cost vs time).",
             cpp: `#include <vector>
 #include <climits>
 #include <algorithm>
@@ -1913,7 +1924,7 @@ class Solution:
             coreIdea: "Map each email to its first-seen account index. When an email reappears, `dsu.unite(i, emailToIdx[email])`. Group all unique emails by `dsu.find(owner)` and sort.",
             time: "O(NK log(NK))",
             space: "O(NK)",
-            l6FollowUp: "At 1B-user scale offline, run distributed Connected Components in Spark/MapReduce using the Hash-to-Min / Cracker algorithm.",
+            followUp: "At 1B-user scale offline, run distributed Connected Components in Spark/MapReduce using the Hash-to-Min / Cracker algorithm.",
             cpp: `#include <vector>
 #include <string>
 #include <unordered_map>
@@ -1987,7 +1998,7 @@ class Solution:
             coreIdea: "Minimax path problem: run Dijkstra with priority `max(currTime, grid[nr][nc])`. The first time `(n-1, n-1)` is popped gives the exact minimum bottleneck elevation.",
             time: "O(N² log N)",
             space: "O(N²)",
-            l6FollowUp: "Alternatively, solve via DSU: sort all cells by elevation ascending, activate them one-by-one, union with active neighbors, and stop when `find(0) == find(n*n - 1)`.",
+            followUp: "Alternatively, solve via DSU: sort all cells by elevation ascending, activate them one-by-one, union with active neighbors, and stop when `find(0) == find(n*n - 1)`.",
             cpp: `#include <vector>
 #include <queue>
 #include <tuple>
@@ -2047,7 +2058,7 @@ class Solution:
             coreIdea: "Since the graph is complete (N² edges), Prim's algorithm without a heap runs in optimal O(N²) time and O(N) space—beating Kruskal's O(N² log N) sorting overhead.",
             time: "O(N²)",
             space: "O(N)",
-            l6FollowUp: "For N = 10⁵ points in 2D, O(N²) is too slow. Use the Manhattan MST reduction (only 8 octant nearest neighbors per point -> O(N) candidate edges) + Kruskal's in O(N log N).",
+            followUp: "For N = 10⁵ points in 2D, O(N²) is too slow. Use the Manhattan MST reduction (only 8 octant nearest neighbors per point -> O(N) candidate edges) + Kruskal's in O(N log N).",
             cpp: `#include <vector>
 #include <climits>
 #include <cmath>
@@ -2146,7 +2157,7 @@ void insertTrie(TrieNode* root, const string& w) {
             coreIdea: "Preorder DFS with explicit `#` null markers uniquely encodes any binary tree. Deserialize by consuming tokens sequentially from a stream/iterator.",
             time: "O(N)",
             space: "O(N)",
-            l6FollowUp: "For a 100GB tree stored on disk, use streaming varint/protobuf encoding with child-bitmasks rather than space-delimited ASCII strings.",
+            followUp: "For a 100GB tree stored on disk, use streaming varint/protobuf encoding with child-bitmasks rather than space-delimited ASCII strings.",
             cpp: `#include <string>
 #include <sstream>
 using namespace std;
@@ -2223,7 +2234,7 @@ class Codec:
             coreIdea: "Post-order DFS: clamp child gains to `0` (`max(0, dfs(child))`). Update `best = max(best, val + left + right)` for paths turning at `node`, and return `val + max(left, right)` upward.",
             time: "O(N)",
             space: "O(H)",
-            l6FollowUp: "To prevent stack overflow on a skewed 10⁶-node tree, convert to iterative post-order DFS using an explicit stack and a hash map of computed child gains.",
+            followUp: "To prevent stack overflow on a skewed 10⁶-node tree, convert to iterative post-order DFS using an explicit stack and a hash map of computed child gains.",
             cpp: `#include <algorithm>
 #include <climits>
 using namespace std;
@@ -2273,7 +2284,7 @@ public:
             coreIdea: "Post-order DFS: if `root` is null, `p`, or `q`, return `root`. Recurse left and right; if both return non-null, `root` is the LCA. Otherwise propagate the non-null child.",
             time: "O(N)",
             space: "O(H)",
-            l6FollowUp: "If you must answer 10⁶ LCA queries on a static tree, preprocess Binary Lifting (`up[u][k]`) in O(N log N) to answer each query in O(log N) (or Euler Tour + RMQ for O(1)).",
+            followUp: "If you must answer 10⁶ LCA queries on a static tree, preprocess Binary Lifting (`up[u][k]`) in O(N log N) to answer each query in O(log N) (or Euler Tour + RMQ for O(1)).",
             cpp: `struct TreeNode {
     int val;
     TreeNode *left, *right;
@@ -2309,7 +2320,7 @@ public:
             coreIdea: "Index all `words` in a Trie so a single DFS per cell searches all words simultaneously. Clear `node->word` on match to deduplicate, and prune empty Trie branches.",
             time: "O(M · N · 3^L)",
             space: "O(Σ|word|)",
-            l6FollowUp: "For a 10M-word read-only dictionary serving 10k QPS, compress the Trie into a Double-Array Trie or DAWG for cache-line locality and 10x lower RAM.",
+            followUp: "For a 10M-word read-only dictionary serving 10k QPS, compress the Trie into a Double-Array Trie or DAWG for cache-line locality and 10x lower RAM.",
             cpp: `#include <vector>
 #include <string>
 using namespace std;
@@ -2394,7 +2405,7 @@ class Solution:
             coreIdea: "Store a Trie where each node caches a map of `sentence -> frequency` (or top-3 hot sentences) for all sentences passing through that prefix. Typing a char advances `currNode` in O(1); `#` inserts/updates along the path.",
             time: "O(1) per char (with cached top-3) or O(K log K)",
             space: "O(N · L²)",
-            l6FollowUp: "In Google Search Autocomplete, precompute Top-K lists offline via MapReduce, shard the Trie by 2-char prefix across RAM servers, and use exponential decay for trending queries.",
+            followUp: "In Google Search Autocomplete, precompute Top-K lists offline via MapReduce, shard the Trie by 2-char prefix across RAM servers, and use exponential decay for trending queries.",
             cpp: `#include <string>
 #include <vector>
 #include <unordered_map>
@@ -2526,7 +2537,7 @@ int intervalDP(int n) {
             coreIdea: "Every palindrome expands from one of `2N - 1` centers (N chars + N-1 gaps). Expanding outward achieves O(N²) time with O(1) space—strictly better memory than O(N²) table DP.",
             time: "O(N²) (O(N) via Manacher)",
             space: "O(1)",
-            l6FollowUp: "If N = 10⁶, explain Manacher's algorithm: insert `#` sentinels and reuse mirror palindrome radii within the rightmost known palindrome boundary `[center, right]` for strict O(N).",
+            followUp: "If N = 10⁶, explain Manacher's algorithm: insert `#` sentinels and reuse mirror palindrome radii within the rightmost known palindrome boundary `[center, right]` for strict O(N).",
             cpp: `#include <string>
 using namespace std;
 
@@ -2571,7 +2582,7 @@ public:
             coreIdea: "`dp[i][j]` = min edits for `word1[0..i-1]` -> `word2[0..j-1]`. Match takes `dp[i-1][j-1]`; mismatch takes `1 + min(insert, delete, replace)`. Compress to 1D rolling array.",
             time: "O(M · N)",
             space: "O(min(M, N))",
-            l6FollowUp: "To reconstruct the exact edit script in O(min(M, N)) space (used in `git diff` / bioinformatics), apply Hirschberg's divide-and-conquer DP.",
+            followUp: "To reconstruct the exact edit script in O(min(M, N)) space (used in `git diff` / bioinformatics), apply Hirschberg's divide-and-conquer DP.",
             cpp: `#include <string>
 #include <vector>
 #include <algorithm>
@@ -2625,7 +2636,7 @@ public:
             coreIdea: "`dp[i][j]` = whether `s[0..i-1]` matches `p[0..j-1]`. When `p[j-1] == '*'`, either match 0 occurrences (`dp[i][j-2]`) or, if `p[j-2]` matches `s[i-1]`, consume one char (`dp[i-1][j]`).",
             time: "O(M · N)",
             space: "O(M · N)",
-            l6FollowUp: "Production regex engines like Google's RE2 avoid exponential backtracking (ReDoS) by compiling patterns to an NFA and simulating Thompson's NFA-to-DFA state set in O(M·N) time.",
+            followUp: "Production regex engines like Google's RE2 avoid exponential backtracking (ReDoS) by compiling patterns to an NFA and simulating Thompson's NFA-to-DFA state set in O(M·N) time.",
             cpp: `#include <string>
 #include <vector>
 using namespace std;
@@ -2680,7 +2691,7 @@ public:
             coreIdea: "1D rolling DP iterating `j` from `n` down to `1`: if `s[i-1] == t[j-1]`, add `dp[j-1]` (using `s[i-1]`) to `dp[j]` (skipping `s[i-1]`). Use `unsigned long long` in C++ to avoid intermediate overflow.",
             time: "O(M · N)",
             space: "O(N)",
-            l6FollowUp: "If `s` is a huge genome sequence and `t` is short, pre-index character positions in `t` so each char `s[i]` only updates matching `j` indices in reverse order.",
+            followUp: "If `s` is a huge genome sequence and `t` is short, pre-index character positions in `t` so each char `s[i]` only updates matching `j` indices in reverse order.",
             cpp: `#include <string>
 #include <vector>
 using namespace std;
@@ -2719,7 +2730,7 @@ public:
             coreIdea: "Pad `nums` with `1` at both ends. Define `dp[l][r]` = max coins strictly inside `(l, r)`. Pick `k` as the LAST balloon burst in `(l, r)` so its neighbors are guaranteed to be `l` and `r`, decoupling `(l, k)` and `(k, r)`.",
             time: "O(N³)",
             space: "O(N²)",
-            l6FollowUp: "Explain why picking the FIRST balloon breaks DP: bursting `k` first couples `k-1` and `k+1`, destroying subproblem independence.",
+            followUp: "Explain why picking the FIRST balloon breaks DP: bursting `k` first couples `k-1` and `k+1`, destroying subproblem independence.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -2804,7 +2815,7 @@ bool canPartition(const vector<int>& nums, int target) {
             coreIdea: "Maintain `tails[len]` = smallest tail element of an increasing subsequence of length `len + 1`. Binary search (`lower_bound`) each `x` to replace the first tail `>= x`, or append.",
             time: "O(N log N)",
             space: "O(N)",
-            l6FollowUp: "To reconstruct the actual LIS in O(N log N), store indices in `tails` and record `parent[i] = tails[pos - 1]` whenever `i` is placed at `pos`.",
+            followUp: "To reconstruct the actual LIS in O(N log N), store indices in `tails` and record `parent[i] = tails[pos - 1]` whenever `i` is placed at `pos`.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -2844,7 +2855,7 @@ class Solution:
             coreIdea: "If `k >= n / 2`, greedily sum all positive diffs. Otherwise maintain `buy[t]` and `sell[t]` for `t = 1..k`: `buy[t] = max(buy[t], sell[t-1] - price)` and `sell[t] = max(sell[t], buy[t] + price)`.",
             time: "O(N · K)",
             space: "O(K)",
-            l6FollowUp: "Can you solve this in O(N log N) even when K is large? Yes—use Aliens Trick (Lagrangian binary search on a transaction fee λ) or a monotonic stack + max-heap of valley-peak profit intervals.",
+            followUp: "Can you solve this in O(N log N) even when K is large? Yes—use Aliens Trick (Lagrangian binary search on a transaction fee λ) or a monotonic stack + max-heap of valley-peak profit intervals.",
             cpp: `#include <vector>
 #include <climits>
 #include <algorithm>
@@ -2896,7 +2907,7 @@ class Solution:
             coreIdea: "Unbounded Knapsack DP: `dp[a] = min(dp[a], 1 + dp[a - c])` for each coin `c <= a`. Initialize `dp[0] = 0` and all other entries to `amount + 1`.",
             time: "O(Amount · C)",
             space: "O(Amount)",
-            l6FollowUp: "If `amount` is 10⁹ and coin denominations are small (<= 100), use residue-class shortest path (Dijkstra modulo `maxCoin`) rather than O(Amount) DP.",
+            followUp: "If `amount` is 10⁹ and coin denominations are small (<= 100), use residue-class shortest path (Dijkstra modulo `maxCoin`) rather than O(Amount) DP.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -2935,7 +2946,7 @@ class Solution:
             coreIdea: "If total sum is odd, return false. Otherwise run 0/1 Knapsack for `target = sum / 2`, iterating `s` backwards from `target` down to `x`. (In C++, `std::bitset` makes this 64x faster via `bits |= bits << x`).",
             time: "O(N · Target)",
             space: "O(Target)",
-            l6FollowUp: "With `std::bitset<10001>`, each transition is a single SIMD-like word shift `bits |= (bits << x)`, reducing runtime by ~64x in C++.",
+            followUp: "With `std::bitset<10001>`, each transition is a single SIMD-like word shift `bits |= (bits << x)`, reducing runtime by ~64x in C++.",
             cpp: `#include <vector>
 #include <numeric>
 using namespace std;
@@ -2978,7 +2989,7 @@ class Solution:
             coreIdea: "Post-order Tree DP returning `{robThis, skipThis}`: `robThis = node->val + left.skip + right.skip`, and `skipThis = max(left.rob, left.skip) + max(right.rob, right.skip)`.",
             time: "O(N)",
             space: "O(H)",
-            l6FollowUp: "Extend to a general N-ary tree or a DAG with memory constraints: for a tree, sum child states iteratively; for a general graph, this becomes Maximum Weight Independent Set (NP-hard).",
+            followUp: "Extend to a general N-ary tree or a DAG with memory constraints: for a tree, sum child states iteratively; for a general graph, this becomes Maximum Weight Independent Set (NP-hard).",
             cpp: `#include <algorithm>
 #include <utility>
 using namespace std;
@@ -3060,7 +3071,7 @@ int maxConcurrency(const vector<vector<int>>& intervals) {
             coreIdea: "Sort intervals by `start`. If `res` is empty or `res.back()[1] < iv[0]`, append `iv`; otherwise extend `res.back()[1] = max(res.back()[1], iv[1])`.",
             time: "O(N log N)",
             space: "O(N)",
-            l6FollowUp: "If intervals arrive as an online stream and you must maintain merged intervals dynamically, store non-overlapping intervals in a balanced BST (`std::map<int, int>`) and merge overlapping neighbors in O(log N) amortized.",
+            followUp: "If intervals arrive as an online stream and you must maintain merged intervals dynamically, store non-overlapping intervals in a balanced BST (`std::map<int, int>`) and merge overlapping neighbors in O(log N) amortized.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -3099,7 +3110,7 @@ class Solution:
             coreIdea: "Line sweep: add `+1` at `start` and `-1` at `end` in a sorted event list (or `std::map`). Sweep chronologically and return the peak active count.",
             time: "O(N log N)",
             space: "O(N)",
-            l6FollowUp: "To also assign specific room IDs to each meeting, use a min-heap of `(endTime, roomId)` plus a free-room pool.",
+            followUp: "To also assign specific room IDs to each meeting, use a min-heap of `(endTime, roomId)` plus a free-room pool.",
             cpp: `#include <vector>
 #include <map>
 #include <algorithm>
@@ -3146,7 +3157,7 @@ class Solution:
             coreIdea: "Flatten all intervals (or K-way merge with a min-heap), sort by start time, and track `maxEnd`. Whenever `iv.start > maxEnd`, `[maxEnd, iv.start]` is a common free interval.",
             time: "O(N log N) (or O(N log K) with heap)",
             space: "O(N)",
-            l6FollowUp: "When there are K = 100 employees with millions of intervals each, use a K-way min-heap over the already-sorted employee lists to achieve O(N log K) time and O(K) memory.",
+            followUp: "When there are K = 100 employees with millions of intervals each, use a K-way min-heap over the already-sorted employee lists to achieve O(N log K) time and O(K) memory.",
             cpp: `#include <vector>
 #include <algorithm>
 using namespace std;
@@ -3201,7 +3212,7 @@ class Solution:
             coreIdea: "Online boundary-count sweep: increment `diff[start]++` and decrement `diff[end]--` in an ordered map, then sweep to compute the running max prefix sum.",
             time: "O(N) per book (O(log Range) with dynamic segment tree)",
             space: "O(N)",
-            l6FollowUp: "For 10⁵ bookings with timestamps up to 10⁹, replace the O(N) sweep with a Dynamic Lazy-Propagation Segment Tree to answer each `book()` in O(log 10⁹) time.",
+            followUp: "For 10⁵ bookings with timestamps up to 10⁹, replace the O(N) sweep with a Dynamic Lazy-Propagation Segment Tree to answer each `book()` in O(log 10⁹) time.",
             cpp: `#include <map>
 #include <algorithm>
 using namespace std;
@@ -3245,7 +3256,7 @@ class MyCalendarThree:
             coreIdea: "Two-pass greedy: initialize `candies[i] = 1`. Pass 1 (left-to-right): if `ratings[i] > ratings[i-1]`, set `candies[i] = candies[i-1] + 1`. Pass 2 (right-to-left): if `ratings[i] > ratings[i+1]`, set `candies[i] = max(candies[i], candies[i+1] + 1)`.",
             time: "O(N)",
             space: "O(N) (O(1) via slope counting)",
-            l6FollowUp: "Achieve O(1) extra space by tracking ascending (`up`) and descending (`down`) slope lengths and adjusting the peak height to `max(up, down) + 1`.",
+            followUp: "Achieve O(1) extra space by tracking ascending (`up`) and descending (`down`) slope lengths and adjusting the peak height to `max(up, down) + 1`.",
             cpp: `#include <vector>
 #include <numeric>
 #include <algorithm>
@@ -3724,7 +3735,7 @@ class Solution:
                         <!-- Follow-up -->
                         <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
                           <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 mb-1">Follow-up</div>
-                          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${pr.l6FollowUp}</p>
+                          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${pr.followUp}</p>
                         </div>
                       `}
                     </div>
