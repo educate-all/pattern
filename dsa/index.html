@@ -3,37 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PatternDSA</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Data structures &amp; algorithms | Pattern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts with clean system fallbacks -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            zinc: {
-              850: '#1f1f23',
-              950: '#09090b',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/site.css" />
   <style>
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #09090b; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
     .tok-comment { color: #71717a; font-style: italic; }
     .tok-string  { color: #34d399; }
     .tok-keyword { color: #818cf8; font-weight: 500; }
@@ -41,161 +18,60 @@
     .tok-number  { color: #fbbf24; }
     .tok-macro   { color: #f472b6; }
   </style>
-  <style>
-    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
-    body { background: var(--page); color: #e2e8f0; }
-    #sidebar { background: rgba(14,20,34,.96); border-color: var(--line); }
-    #sidebar > div, main > div { border-color: var(--line); }
-    main > div:first-child { background: rgba(8,11,20,.92); border-color: var(--line); }
-    input, textarea { color-scheme: dark; }
-    ::selection { background: rgba(99,102,241,.32); color: #e0e7ff; }
-    a, button { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
-  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden">
-
-  <!-- Mobile Top Bar -->
-  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
-    <div class="flex items-center gap-2.5">
-      <button id="mobileMenuBtn" class="p-2 -ml-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition" aria-label="Open menu">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
-        <span class="font-semibold tracking-tight text-sm">Pattern<span class="text-indigo-400">DSA</span></span>
-      </div>
-    </div>
-    <div id="mobileProgressBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-emerald-400">
-      0/50
-    </div>
-    <a href="../" class="text-xs font-medium text-indigo-300 hover:text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400" aria-label="Back to home">Home</a>
-  </header>
-
-  <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm hidden lg:hidden"></div>
-
-  <!-- Main 2-Column App Shell -->
-  <div class="flex min-h-screen">
-
-    <!-- Left Sidebar: 10 Patterns & Search -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 max-w-[85vw] bg-zinc-900/95 lg:bg-zinc-900/60 border-r border-zinc-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
-      <!-- Brand Header -->
-      <div class="p-4 border-b border-zinc-800/80 flex items-center justify-between">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-mono font-bold text-xs">PD</div>
-            <h1 class="font-bold text-base tracking-tight text-zinc-100">Pattern<span class="text-indigo-400">DSA</span></h1>
-          </div>
-          <p class="text-[11px] text-zinc-400 mt-1">10 Core Patterns · 50 High-Signal Problems</p>
-          <a href="../" class="mt-2 inline-flex text-xs font-medium text-indigo-300 hover:text-indigo-200" aria-label="Back to home">← Home</a>
-        </div>
-        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Instant Search Bar -->
-      <div class="p-3.5 border-b border-zinc-800/60">
-        <div class="relative">
-          <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input id="searchInput" type="text" placeholder="Search patterns, titles, tags, ideas..." class="w-full pl-9 pr-8 py-2 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
-          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Overall Mastery Progress -->
-      <div class="px-4 py-3 border-b border-zinc-800/60 bg-zinc-950/40">
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <span class="font-medium text-zinc-400">Overall Mastery</span>
-          <span id="overallProgressText" class="font-mono text-emerald-400 font-semibold">0 / 50 Mastered</span>
-        </div>
-        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
-          <div id="overallProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Pattern Selector List -->
-      <nav id="sidebarNav" class="flex-1 overflow-y-auto p-2.5 space-y-1">
-        <!-- Populated by JS -->
-      </nav>
-
-      <!-- Sidebar Footer -->
-      <div class="p-3 border-t border-zinc-800/80 text-[11px] text-zinc-500 flex items-center justify-between">
-        <span>Saved in localStorage</span>
-        <button id="resetProgressBtn" class="text-zinc-500 hover:text-rose-400 transition underline underline-offset-2">Reset All</button>
-      </div>
+<body class="pattern-site antialiased" data-track="dsa">
+  <header class="site-header"></header>
+  <div class="guide-backdrop" hidden></div>
+  <div class="guide-layout">
+    <aside id="sidebar" class="guide-sidebar" aria-labelledby="guide-title">
+      <div class="guide-actions"><button id="resetProgressBtn" class="guide-action" type="button">Reset progress</button></div>
     </aside>
-
-    <!-- Right Main Workspace -->
-    <main class="flex-1 min-w-0 flex flex-col">
-      <!-- Sticky Global Header & Controls -->
-      <div class="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 px-4 sm:px-8 py-4">
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <main id="main-content" class="guide-main" tabindex="-1">
+      <!-- Pattern heading and controls -->
+      <div class="guide-heading">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div class="min-w-0">
             <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 id="patternTitle" class="text-lg sm:text-2xl font-bold tracking-tight text-zinc-100 truncate">Pattern Title</h2>
-              <span id="patternMasteryPill" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">0/5 Mastered</span>
+              <h1 id="patternTitle">Pattern Title</h1>
+              <span id="patternMasteryPill" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">0/5 Mastered</span>
             </div>
-            <p class="text-xs text-zinc-400 mt-0.5">PatternDSA — Coding Revision · Core Invariants, Templates & 50 High-Signal Problems</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Core invariants, templates, and coding practice</p>
           </div>
 
           <!-- Global Controls: Language Toggle & Active Recall -->
           <div class="flex items-center gap-2.5 flex-wrap shrink-0">
             <!-- Global Language Switcher -->
-            <div class="flex items-center bg-zinc-900 p-1 rounded-xl border border-zinc-800">
+            <div class="flex items-center bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
               <button id="globalLangCpp" class="px-3 py-1.5 text-xs font-mono rounded-lg transition">C++ (STL)</button>
               <button id="globalLangPy" class="px-3 py-1.5 text-xs font-mono rounded-lg transition">Python</button>
             </div>
 
             <!-- Active Recall Toggle -->
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition">
               <div class="relative">
                 <input id="activeRecallToggle" type="checkbox" class="sr-only peer" />
-                <div class="w-8 h-4 bg-zinc-700 rounded-full peer peer-checked:bg-indigo-600 transition-colors"></div>
+                <div class="w-8 h-4 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-indigo-600 transition-colors"></div>
                 <div class="absolute left-0.5 top-0.5 w-3 h-3 bg-white rounded-full transition-transform peer-checked:translate-x-4"></div>
               </div>
-              <span class="text-xs font-medium text-zinc-200">Active Recall</span>
+              <span class="text-xs font-medium text-slate-800 dark:text-slate-200">Active Recall</span>
             </label>
           </div>
         </div>
-
-        <!-- Sub-Navigation Tabs -->
-        <div class="max-w-5xl mx-auto mt-3.5 flex items-center gap-2">
-          <button id="tabOverview" class="px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition border">
-            Pattern Overview
-          </button>
-          <button id="tabProblems" class="px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition border">
-            Problems (5)
-          </button>
-        </div>
       </div>
 
+      <div id="pattern-tabs"></div>
       <!-- Dynamic Workspace Content -->
-      <div id="workspaceContent" class="flex-1 px-4 sm:px-8 py-6 max-w-5xl w-full mx-auto">
+      <div id="workspaceContent">
         <!-- Rendered dynamically by JS -->
       </div>
     </main>
   </div>
+  <script src="../assets/site.js"></script>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-100 text-xs font-medium shadow-2xl transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-medium shadow-2xl transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2">
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
     <span id="toastMsg">Copied to clipboard</span>
-  </div>
-
-  <!-- Reset Confirmation Modal -->
-  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-      <h3 class="text-base font-semibold text-zinc-100">Reset all mastery progress?</h3>
-      <p class="text-sm text-zinc-400 mt-2">This will clear all 50 problem mastery states stored in your browser. This action cannot be undone.</p>
-      <div class="mt-6 flex items-center justify-end gap-2.5">
-        <button id="cancelResetBtn" class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">Cancel</button>
-        <button id="confirmResetBtn" class="px-4 py-2 text-sm font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition">Reset Progress</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -3416,194 +3292,130 @@ class Solution:
     function renderProgress() {
       const total = getTotalProblems();
       const done = state.mastered.size;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById('overallProgressText').textContent = `${done} / ${total} Mastered`;
-      document.getElementById('overallProgressBar').style.width = `${pct}%`;
-      document.getElementById('mobileProgressBadge').textContent = `${done}/${total}`;
+      renderGuideProgress(done, total, 'mastered');
     }
 
     function renderSidebar() {
-      const nav = document.getElementById('sidebarNav');
-      const q = state.searchQuery.trim().toLowerCase();
-
-      if (!q) {
-        nav.innerHTML = PATTERNS.map(p => {
-          const isSel = p.id === state.selectedPatternId;
-          const m = getPatternMastered(p);
-          const total = p.problems.length;
-          const pct = Math.round((m / total) * 100);
-          const allDone = m === total;
-
-          return `
-            <button data-pattern-id="${p.id}" class="pattern-nav-btn w-full text-left px-3 py-2.5 rounded-xl transition border ${
-              isSel
-                ? 'bg-indigo-500/15 border-indigo-500/40 text-zinc-100'
-                : 'bg-transparent border-transparent text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200'
-            }">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="text-[10px] font-mono font-bold w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${
-                    isSel ? 'bg-indigo-500 text-white' : 'bg-zinc-800 text-zinc-400'
-                  }">${p.badge}</span>
-                  <span class="text-xs sm:text-sm font-medium truncate">${p.shortName}</span>
-                </div>
-                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ${
-                  allDone ? 'text-emerald-400 bg-emerald-500/10' : 'text-zinc-500'
-                }">${m}/${total}</span>
-              </div>
-              <div class="w-full h-1 bg-zinc-800/90 rounded-full overflow-hidden mt-2">
-                <div class="h-full ${allDone ? 'bg-emerald-400' : 'bg-indigo-500'} rounded-full transition-all duration-300" style="width:${pct}%"></div>
-              </div>
-            </button>
-          `;
-        }).join('');
-      } else {
-        const matchedPatterns = PATTERNS.filter(p =>
-          p.name.toLowerCase().includes(q) || p.coreIdea.toLowerCase().includes(q)
-        );
-        const matchedProblems = [];
-        PATTERNS.forEach(p => {
-          p.problems.forEach(pr => {
-            const hay = `${pr.title} ${pr.coreIdea} ${pr.difficulty} ${pr.tags.join(' ')}`.toLowerCase();
-            if (hay.includes(q)) matchedProblems.push({ pattern: p, problem: pr });
-          });
-        });
-
-        let html = '';
-        if (matchedPatterns.length) {
-          html += `<div class="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Patterns (${matchedPatterns.length})</div>`;
-          html += matchedPatterns.map(p => `
-            <button data-pattern-id="${p.id}" class="pattern-nav-btn w-full text-left px-3 py-2 rounded-lg text-xs text-zinc-200 hover:bg-zinc-800/70 transition truncate">
-              ${p.name}
-            </button>
-          `).join('');
+      const query = state.searchQuery.trim().toLowerCase();
+      const patterns = PATTERNS.filter(p => !query ||
+        p.name.toLowerCase().includes(query) || p.coreIdea.toLowerCase().includes(query));
+      const items = patterns.map(p => ({
+        title: p.shortName,
+        done: getPatternMastered(p),
+        total: p.problems.length,
+        current: !query && p.id === state.selectedPatternId,
+        select: () => selectEntry(p.id),
+      }));
+      if (query) {
+        for (const pattern of PATTERNS) {
+          for (const problem of pattern.problems) {
+            const text = [problem.title, problem.coreIdea, problem.difficulty, ...problem.tags].join(' ');
+            if (text.toLowerCase().includes(query)) {
+              items.push({ title: problem.title, detail: pattern.shortName, select: () => selectEntry(pattern.id, problem.id) });
+            }
+          }
         }
-        if (matchedProblems.length) {
-          html += `<div class="px-2 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Problems (${matchedProblems.length})</div>`;
-          html += matchedProblems.map(({ pattern, problem }) => `
-            <button data-jump-pattern="${pattern.id}" data-jump-problem="${problem.id}" class="jump-problem-btn w-full text-left px-3 py-2 rounded-lg hover:bg-zinc-800/70 transition">
-              <div class="text-xs font-medium text-zinc-200 truncate">${problem.title}</div>
-              <div class="text-[10px] text-zinc-500 flex items-center gap-1.5 mt-0.5">
-                <span>${pattern.shortName}</span>
-                <span>·</span>
-                <span class="${problem.difficulty === 'Hard' ? 'text-rose-400' : 'text-amber-400'}">${problem.difficulty}</span>
-              </div>
-            </button>
-          `).join('');
-        }
-        if (!html) {
-          html = `<div class="p-4 text-center text-xs text-zinc-500">No matches for "${escapeHtml(state.searchQuery)}".</div>`;
-        }
-        nav.innerHTML = html;
       }
+      renderGuideList(items);
+    }
 
-      nav.querySelectorAll('.pattern-nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedPatternId = btn.dataset.patternId;
-          closeMobileSidebar();
-          renderAll();
-        });
-      });
-
-      nav.querySelectorAll('.jump-problem-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.selectedPatternId = btn.dataset.jumpPattern;
-          state.activeTab = 'problems';
-          state.expandedIds.add(btn.dataset.jumpProblem);
-          closeMobileSidebar();
-          renderAll();
-          setTimeout(() => {
-            document.getElementById(`card-${btn.dataset.jumpProblem}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 50);
-        });
-      });
+    function selectEntry(patternId, problemId) {
+      state.selectedPatternId = patternId;
+      state.searchQuery = '';
+      state.activeTab = problemId ? 'problems' : 'overview';
+      if (problemId) {
+        state.difficultyFilter = 'All';
+        state.statusFilter = 'All';
+        state.expandedIds.add(problemId);
+      }
+      resetGuideSearch();
+      closeGuideDrawer();
+      renderAll();
+      const card = problemId && document.getElementById('card-' + problemId);
+      if (card) card.scrollIntoView({ block: 'start' });
+      else window.scrollTo(0, 0);
     }
 
     function renderHeader() {
       const pattern = PATTERNS.find(p => p.id === state.selectedPatternId);
-      const m = getPatternMastered(pattern);
-
       document.getElementById('patternTitle').textContent = pattern.name;
-      document.getElementById('patternMasteryPill').textContent = `${m}/${pattern.problems.length} Mastered`;
+      document.getElementById('patternMasteryPill').textContent = getPatternMastered(pattern) + '/' + pattern.problems.length + ' mastered';
       document.getElementById('activeRecallToggle').checked = state.activeRecall;
 
-      const btnCpp = document.getElementById('globalLangCpp');
-      const btnPy  = document.getElementById('globalLangPy');
-      btnCpp.className = state.preferredLang === 'cpp'
-        ? 'px-3 py-1.5 text-xs font-mono rounded-lg transition bg-indigo-600 text-white font-semibold'
-        : 'px-3 py-1.5 text-xs font-mono rounded-lg transition text-zinc-400 hover:text-zinc-200';
-      btnPy.className = state.preferredLang === 'python'
-        ? 'px-3 py-1.5 text-xs font-mono rounded-lg transition bg-indigo-600 text-white font-semibold'
-        : 'px-3 py-1.5 text-xs font-mono rounded-lg transition text-zinc-400 hover:text-zinc-200';
+      const languageClass = 'px-3 py-1.5 text-xs font-mono rounded-lg transition ';
+      for (const [id, language] of [['globalLangCpp', 'cpp'], ['globalLangPy', 'python']]) {
+        const button = document.getElementById(id);
+        const active = state.preferredLang === language;
+        button.className = languageClass + (active ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200');
+        button.setAttribute('aria-pressed', String(active));
+      }
+      document.getElementById('pattern-tabs').innerHTML = guideTabs(state.activeTab, 'Problems', pattern.problems.length, 'setPageTab');
+    }
 
-      const tabOv = document.getElementById('tabOverview');
-      const tabPr = document.getElementById('tabProblems');
-      tabPr.textContent = `Problems (${pattern.problems.length})`;
-
-      const activeCls = 'px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition border bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
-      const idleCls   = 'px-4 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition border bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-700';
-      tabOv.className = state.activeTab === 'overview' ? activeCls : idleCls;
-      tabPr.className = state.activeTab === 'problems' ? activeCls : idleCls;
+    function setPageTab(tab) {
+      state.activeTab = tab;
+      renderAll();
+      window.scrollTo(0, 0);
     }
 
     function renderOverview(pattern) {
       return `
         <div class="space-y-6">
-          <section class="p-6 rounded-2xl bg-zinc-900/70 border border-zinc-800/80">
-            <div class="flex items-center gap-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-2">
+          <section class="p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80">
+            <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
               Core Mental Model
             </div>
-            <p class="text-zinc-200 text-sm sm:text-base leading-relaxed">${pattern.coreIdea}</p>
+            <p class="text-slate-800 dark:text-slate-200 text-sm sm:text-base leading-relaxed">${pattern.coreIdea}</p>
           </section>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <section class="p-6 rounded-2xl bg-zinc-900/70 border border-zinc-800/80">
-              <h3 class="text-sm font-semibold text-zinc-100 mb-3 flex items-center gap-2">
+            <section class="p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80">
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 Recognition Signals
               </h3>
-              <ul class="space-y-2.5 text-sm text-zinc-300">
+              <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
                 ${pattern.signals.map(s => `
                   <li class="flex items-start gap-2.5">
-                    <span class="text-emerald-400 mt-1 text-xs">▸</span>
+                    <span class="text-emerald-700 dark:text-emerald-400 mt-1 text-xs">▸</span>
                     <span class="leading-relaxed">${s}</span>
                   </li>
                 `).join('')}
               </ul>
             </section>
 
-            <section class="p-6 rounded-2xl bg-zinc-900/70 border border-zinc-800/80 space-y-3">
-              <h3 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+            <section class="p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                 Complexity & Common Pitfalls
               </h3>
-              <div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80 text-sm">
-                <div class="text-[10px] font-mono uppercase text-zinc-500">Time Profile</div>
-                <div class="text-zinc-200 mt-0.5">${pattern.complexity.time}</div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 text-sm">
+                <div class="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-500">Time Profile</div>
+                <div class="text-slate-800 dark:text-slate-200 mt-0.5">${pattern.complexity.time}</div>
               </div>
-              <div class="p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80 text-sm">
-                <div class="text-[10px] font-mono uppercase text-zinc-500">Space Profile</div>
-                <div class="text-zinc-200 mt-0.5">${pattern.complexity.space}</div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 text-sm">
+                <div class="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-500">Space Profile</div>
+                <div class="text-slate-800 dark:text-slate-200 mt-0.5">${pattern.complexity.space}</div>
               </div>
               <div class="p-3 rounded-xl bg-rose-500/5 border border-rose-500/20 text-sm">
-                <div class="text-[10px] font-mono uppercase text-rose-400">Common Pitfalls</div>
-                <div class="text-zinc-300 mt-0.5 leading-relaxed">${pattern.complexity.pitfalls}</div>
+                <div class="text-[10px] font-mono uppercase text-rose-700 dark:text-rose-400">Common Pitfalls</div>
+                <div class="text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed">${pattern.complexity.pitfalls}</div>
               </div>
             </section>
           </div>
 
-          <section class="rounded-2xl bg-zinc-900/70 border border-zinc-800/80 overflow-hidden">
-            <div class="px-5 py-3 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between">
+          <section class="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 overflow-hidden">
+            <div class="px-5 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">C++ STL</span>
-                <span class="text-sm font-medium text-zinc-200">Reusable Pattern Template</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">C++ STL</span>
+                <span class="text-sm font-medium text-slate-800 dark:text-slate-200">Reusable Pattern Template</span>
               </div>
-              <button id="copyTemplateBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+              <button id="copyTemplateBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
                 Copy Template
               </button>
             </div>
-            <pre class="p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono bg-zinc-950/90 text-zinc-200"><code>${highlightCode(pattern.templateCpp, 'cpp')}</code></pre>
+            <pre class="p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono bg-slate-50 dark:bg-slate-950/90 bg-slate-950 text-slate-200"><code>${highlightCode(pattern.templateCpp, 'cpp')}</code></pre>
           </section>
 
           <div class="flex justify-end">
@@ -3631,40 +3443,40 @@ class Solution:
       return `
         <div class="space-y-5">
           <!-- Filters + Expand/Collapse All Bar -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800/80">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
             <div class="flex items-center gap-4 flex-wrap">
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-mono text-zinc-500 mr-1">Diff:</span>
+                <span class="text-[11px] font-mono text-slate-500 dark:text-slate-500 mr-1">Diff:</span>
                 ${diffPills.map(d => `
                   <button data-diff="${d}" class="diff-pill px-2.5 py-1 text-xs font-medium rounded-lg border transition ${
                     state.difficultyFilter === d
-                      ? 'bg-zinc-100 text-zinc-950 border-zinc-100'
-                      : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                      ? 'bg-slate-100 dark:bg-slate-100 text-slate-950 dark:text-slate-950 border-slate-100 dark:border-slate-100'
+                      : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-800 dark:hover:text-slate-200'
                   }">${d}</button>
                 `).join('')}
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-mono text-zinc-500 mr-1">Status:</span>
+                <span class="text-[11px] font-mono text-slate-500 dark:text-slate-500 mr-1">Status:</span>
                 ${statusPills.map(s => `
                   <button data-status="${s}" class="status-pill px-2.5 py-1 text-xs font-medium rounded-lg border transition ${
                     state.statusFilter === s
-                      ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                      : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                      ? 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/40'
+                      : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-800 dark:hover:text-slate-200'
                   }">${s}</button>
                 `).join('')}
               </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-              <button id="expandAllBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">Expand All</button>
-              <button id="collapseAllBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">Collapse All</button>
+              <button id="expandAllBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">Expand All</button>
+              <button id="collapseAllBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">Collapse All</button>
             </div>
           </div>
 
           <!-- Accordion Problem Cards -->
           <div class="space-y-4">
             ${filtered.length === 0 ? `
-              <div class="p-10 rounded-2xl bg-zinc-900/50 border border-zinc-800/80 text-center text-sm text-zinc-500">
+              <div class="p-10 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 text-center text-sm text-slate-500 dark:text-slate-500">
                 No problems match the current filters in this pattern.
               </div>
             ` : filtered.map((pr, idx) => {
@@ -3672,34 +3484,34 @@ class Solution:
               const isExpanded = state.expandedIds.has(pr.id);
               const isHidden = state.activeRecall && !state.revealedIds.has(pr.id);
               const diffCls = pr.difficulty === 'Hard'
-                ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-                : 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+                ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
+                : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20';
               const codeText = state.preferredLang === 'cpp' ? pr.cpp : pr.python;
 
               return `
-                <article id="card-${pr.id}" class="rounded-2xl bg-zinc-900/70 border ${isExpanded ? 'border-indigo-500/40' : 'border-zinc-800/80'} overflow-hidden transition">
+                <article id="card-${pr.id}" class="rounded-2xl bg-white dark:bg-slate-900/70 border ${isExpanded ? 'border-indigo-500/40' : 'border-slate-200 dark:border-slate-800/80'} overflow-hidden transition">
                   <!-- Card Header (Always Visible) -->
                   <div class="p-4 sm:p-5 flex items-start sm:items-center justify-between gap-3 cursor-pointer accordion-toggle" data-problem-id="${pr.id}">
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-mono text-zinc-500">#${idx + 1}</span>
-                        <h3 class="text-sm sm:text-base font-semibold text-zinc-100">${pr.title}</h3>
+                        <span class="text-xs font-mono text-slate-500 dark:text-slate-500">#${idx + 1}</span>
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">${pr.title}</h3>
                         <span class="text-[11px] font-mono px-2 py-0.5 rounded-full border ${diffCls}">${pr.difficulty}</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-950 text-emerald-400 border border-zinc-800">${pr.time}</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-950 text-cyan-400 border border-zinc-800">${pr.space}</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-950 text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-slate-800">${pr.time}</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-50 dark:bg-slate-950 text-cyan-700 dark:text-cyan-400 border border-slate-200 dark:border-slate-800">${pr.space}</span>
                       </div>
-                      <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 leading-relaxed">${pr.summary}</p>
+                      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">${pr.summary}</p>
                     </div>
 
                     <div class="flex items-center gap-2 shrink-0">
                       <button data-toggle-master="${pr.id}" class="toggle-master-btn px-3 py-1.5 text-xs font-medium rounded-lg border transition ${
                         isMastered
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                          : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-zinc-200'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                          : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-800 dark:hover:text-slate-200'
                       }">
                         ${isMastered ? '✓ Mastered' : 'Master'}
                       </button>
-                      <span class="p-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400">
+                      <span class="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
                         <svg class="w-4 h-4 transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                       </span>
                     </div>
@@ -3707,37 +3519,37 @@ class Solution:
 
                   <!-- Expandable Body -->
                   ${isExpanded ? `
-                    <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-zinc-800/70 space-y-4">
+                    <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-200 dark:border-slate-800/70 space-y-4">
                       ${isHidden ? `
-                        <div class="p-6 rounded-xl bg-zinc-950/80 border border-dashed border-zinc-700 text-center">
-                          <p class="text-xs sm:text-sm font-medium text-zinc-300">Active Recall Mode is ON</p>
-                          <p class="text-xs text-zinc-500 mt-1 mb-4">Formulate the Core Idea, C++/Python solution, and follow-up before revealing.</p>
+                        <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-dashed border-slate-300 dark:border-slate-700 text-center">
+                          <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Active Recall Mode is ON</p>
+                          <p class="text-xs text-slate-500 dark:text-slate-500 mt-1 mb-4">Formulate the Core Idea, C++/Python solution, and follow-up before revealing.</p>
                           <button data-reveal-id="${pr.id}" class="reveal-btn px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition">
                             Reveal Answer
                           </button>
                         </div>
                       ` : `
                         <!-- Core Idea -->
-                        <div class="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
-                          <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400 mb-1">Core Idea / Intuition</div>
-                          <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${pr.coreIdea}</p>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80">
+                          <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">Core Idea / Intuition</div>
+                          <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${pr.coreIdea}</p>
                         </div>
 
                         <!-- Solution Code -->
-                        <div class="rounded-xl bg-zinc-950 border border-zinc-800/90 overflow-hidden">
-                          <div class="px-4 py-2.5 bg-zinc-900/90 border-b border-zinc-800 flex items-center justify-between">
-                            <span class="text-xs font-mono text-zinc-300">${state.preferredLang === 'cpp' ? 'C++ (STL)' : 'Python 3'} Solution</span>
-                            <button data-copy-problem="${pr.id}" class="copy-code-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+                        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 overflow-hidden">
+                          <div class="px-4 py-2.5 bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-mono text-slate-700 dark:text-slate-300">${state.preferredLang === 'cpp' ? 'C++ (STL)' : 'Python 3'} Solution</span>
+                            <button data-copy-problem="${pr.id}" class="copy-code-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
                               Copy Code
                             </button>
                           </div>
-                          <pre class="p-4 overflow-x-auto text-xs leading-relaxed font-mono text-zinc-200"><code>${highlightCode(codeText, state.preferredLang)}</code></pre>
+                          <pre class="p-4 overflow-x-auto text-xs leading-relaxed font-mono bg-slate-950 text-slate-200"><code>${highlightCode(codeText, state.preferredLang)}</code></pre>
                         </div>
 
                         <!-- Follow-up -->
                         <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
-                          <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 mb-1">Follow-up</div>
-                          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${pr.followUp}</p>
+                          <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 mb-1">Follow-up</div>
+                          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${pr.followUp}</p>
                         </div>
                       `}
                     </div>
@@ -3837,35 +3649,12 @@ class Solution:
     // =========================================================================
     // 6. MOBILE DRAWER & GLOBAL EVENTS
     // =========================================================================
-    function openMobileSidebar() {
-      document.getElementById('sidebar').classList.remove('-translate-x-full');
-      document.getElementById('sidebarBackdrop').classList.remove('hidden');
-    }
-    function closeMobileSidebar() {
-      document.getElementById('sidebar').classList.add('-translate-x-full');
-      document.getElementById('sidebarBackdrop').classList.add('hidden');
-    }
-
     function initApp() {
       loadPersistedState();
 
-      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
-      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
-      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
-
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
-      searchInput.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      document.getElementById('guide-search').addEventListener('input', event => {
+        state.searchQuery = event.target.value;
         renderSidebar();
-      });
-      clearSearchBtn.addEventListener('click', () => {
-        searchInput.value = '';
-        state.searchQuery = '';
-        clearSearchBtn.classList.add('hidden');
-        renderSidebar();
-        searchInput.focus();
       });
 
       document.getElementById('globalLangCpp').addEventListener('click', () => {
@@ -3889,31 +3678,11 @@ class Solution:
         showToast(state.activeRecall ? 'Active Recall Mode ON' : 'Active Recall Mode OFF');
       });
 
-      document.getElementById('tabOverview').addEventListener('click', () => {
-        state.activeTab = 'overview';
-        renderAll();
-      });
-      document.getElementById('tabProblems').addEventListener('click', () => {
-        state.activeTab = 'problems';
-        renderAll();
-      });
-
-      const resetModal = document.getElementById('resetModal');
-      document.getElementById('resetProgressBtn').addEventListener('click', () => {
-        resetModal.classList.remove('hidden');
-        resetModal.classList.add('flex');
-      });
-      document.getElementById('cancelResetBtn').addEventListener('click', () => {
-        resetModal.classList.add('hidden');
-        resetModal.classList.remove('flex');
-      });
-      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      bindProgressReset('resetProgressBtn', 'This clears all DSA mastery progress saved in this browser.', () => {
         state.mastered.clear();
         savePersistedState();
-        resetModal.classList.add('hidden');
-        resetModal.classList.remove('flex');
         renderAll();
-        showToast('All progress reset');
+        showToast('Mastery progress reset');
       });
 
       renderAll();

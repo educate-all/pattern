@@ -3,32 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PatternLLD</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <title>Low-level design | Pattern</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            slate: {
-              850: '#151f32',
-              950: '#0b1120',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/site.css" />
   <style>
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
@@ -57,114 +38,17 @@
       animation: fadeIn 0.22s ease-out forwards;
     }
   </style>
-  <style>
-    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
-    html.dark body { background: var(--page); color: #e2e8f0; }
-    html.dark aside, html.dark header { background-color: rgba(14,20,34,.96); border-color: var(--line); }
-    html.dark #main-content { background: var(--page); }
-    html.dark main [class~="bg-white"], html.dark main [class~="bg-slate-50"] { background-color: var(--panel); border-color: var(--line); }
-    html.dark input, html.dark textarea { color-scheme: dark; }
-    ::selection { background: rgba(56,189,248,.28); color: #e0f2fe; }
-    a, button { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
-
-  <!-- Mobile Sidebar Backdrop -->
-  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden transition-opacity" onclick="toggleSidebar(false)"></div>
-
-  <!-- Main App Shell -->
-  <div class="flex h-screen overflow-hidden">
-
-    <!-- Left Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-80 max-w-[85vw] transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 flex flex-col bg-white dark:bg-[#0b1120] border-r border-slate-200 dark:border-slate-800/80 transition-transform duration-200 ease-in-out">
-
-      <!-- Sidebar Header -->
-      <div class="p-4 border-b border-slate-200 dark:border-slate-800/80">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center shadow-sm shadow-sky-500/20 text-white font-bold text-xs">
-              LLD
-            </div>
-            <div>
-              <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-tight">PatternLLD</h1>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Low-Level Design Patterns &amp; Practice</p>
-            </div>
-          </div>
-          <a href="../" class="inline-flex text-xs font-medium text-sky-600 dark:text-sky-300 hover:text-sky-500 dark:hover:text-sky-200" aria-label="Back to home">← Home</a>
-          <div class="flex items-center gap-1">
-            <!-- Theme Toggle -->
-            <button id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
-              <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-              <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </button>
-            <!-- Close Sidebar (Mobile) -->
-            <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Quick Revision / Random Problem Button -->
-        <button onclick="openRandomProblem()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-sky-500/15 to-indigo-500/15 hover:from-sky-500/25 hover:to-indigo-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition-all active:scale-[0.99]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          Quick Revision: Random Problem
-        </button>
-
-        <!-- Mastery Progress -->
-        <div class="mt-3.5">
-          <div class="flex items-center justify-between text-xs mb-1.5">
-            <span class="font-medium text-slate-600 dark:text-slate-400">Mastery Progress</span>
-            <span id="global-progress-text" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">0 / 14</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <!-- Search Input -->
-        <div class="relative mt-3.5">
-          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="search-input" type="text" placeholder="Search patterns, problems, tags..." oninput="handleSearch(this.value)" class="w-full pl-9 pr-8 py-2 text-xs rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all" />
-          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Pattern Navigation List -->
-      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1.5">
-        <!-- Populated dynamically -->
-      </nav>
-
-      <!-- Sidebar Footer -->
-      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-        <span>6 Patterns • 14 Problems</span>
-        <span class="font-mono text-sky-600 dark:text-sky-400">LLD Ready</span>
-      </div>
+<body class="pattern-site antialiased" data-track="lld">
+  <header class="site-header"></header>
+  <div class="guide-backdrop" hidden></div>
+  <div class="guide-layout">
+    <aside id="sidebar" class="guide-sidebar" aria-labelledby="guide-title">
+      <div class="guide-actions"><button class="guide-action" type="button" onclick="openRandomProblem()">Random problem</button></div>
     </aside>
-
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-      <!-- Mobile Top Bar -->
-      <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#0b1120] border-b border-slate-200 dark:border-slate-800">
-        <button onclick="toggleSidebar(true)" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <span id="mobile-header-title" class="text-sm font-bold truncate px-2">LLD Revision Hub</span>
-        <a href="../" class="text-xs font-medium text-sky-600 dark:text-sky-300" aria-label="Back to home">Home</a>
-        <button onclick="openRandomProblem()" title="Random Problem" class="p-2 -mr-2 rounded-lg text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-        </button>
-      </header>
-
-      <!-- Scrollable Workspace -->
-      <main id="main-content" class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
-        <!-- Rendered dynamically -->
-      </main>
-    </div>
+    <main id="main-content" class="guide-main" tabindex="-1"></main>
   </div>
+  <script src="../assets/site.js"></script>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-xl border border-slate-700/80">
@@ -2150,8 +2034,7 @@ public class ConnectionPool {
     // =========================================================================
     const STORAGE_KEYS = {
       REVISED: 'lld_hub_revised_v1',
-      NOTES: 'lld_hub_notes_v1',
-      THEME: 'lld_hub_theme_v1'
+      NOTES: 'lld_hub_notes_v1'
     };
 
     function loadJsonSet(key) {
@@ -2186,38 +2069,6 @@ public class ConnectionPool {
     // =========================================================================
     // 3. THEME & UI HELPERS
     // =========================================================================
-    function initTheme() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
-        if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {
-        document.documentElement.classList.add('dark');
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      try {
-        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
-      } catch (e) {}
-    }
-
-    function toggleSidebar(open) {
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('sidebar-backdrop');
-      if (open) {
-        sidebar.classList.remove('-translate-x-full');
-        backdrop.classList.remove('hidden');
-      } else {
-        sidebar.classList.add('-translate-x-full');
-        backdrop.classList.add('hidden');
-      }
-    }
-
     let toastTimer = null;
     function showToast(message) {
       const toast = document.getElementById('toast');
@@ -2249,12 +2100,10 @@ public class ConnectionPool {
       state.selectedProblemId = null;
       state.activeTab = 'overview';
       state.searchQuery = '';
-      const input = document.getElementById('search-input');
-      if (input) input.value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      toggleSidebar(false);
+      resetGuideSearch();
+      closeGuideDrawer();
       renderAll();
-      document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     }
 
     function selectProblem(patternId, problemId) {
@@ -2262,12 +2111,10 @@ public class ConnectionPool {
       state.selectedProblemId = problemId;
       state.activeTab = 'problems';
       state.searchQuery = '';
-      const input = document.getElementById('search-input');
-      if (input) input.value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      toggleSidebar(false);
+      resetGuideSearch();
+      closeGuideDrawer();
       renderAll();
-      document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     }
 
     function openRandomProblem() {
@@ -2348,205 +2195,72 @@ public class ConnectionPool {
       icon.classList.toggle('rotate-180');
     }
 
-    function handleSearch(value) {
-      state.searchQuery = value.trim();
-      const clearBtn = document.getElementById('clear-search-btn');
-      if (state.searchQuery.length > 0) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
-      renderMainContent();
-    }
-
-    function clearSearch() {
-      const input = document.getElementById('search-input');
-      if (input) input.value = '';
-      handleSearch('');
-    }
-
-    // =========================================================================
-    // 5. RENDERING
-    // =========================================================================
     function renderProgress() {
-      const count = state.revisedSet.size;
-      const pct = Math.round((count / TOTAL_PROBLEMS) * 100);
-      document.getElementById('global-progress-text').textContent = count + ' / ' + TOTAL_PROBLEMS;
-      document.getElementById('global-progress-bar').style.width = pct + '%';
+      renderGuideProgress(state.revisedSet.size, TOTAL_PROBLEMS, 'revised');
     }
 
     function renderSidebar() {
-      const nav = document.getElementById('sidebar-nav');
-      nav.innerHTML = LLD_DATA.map((pat) => {
-        const isActivePattern = pat.id === state.selectedPatternId && !state.searchQuery;
-        const revisedInPattern = pat.problems.filter(p => state.revisedSet.has(p.id)).length;
-        const allDone = revisedInPattern === pat.problems.length;
-
-        return `
-          <div class="rounded-xl transition-colors ${isActivePattern ? 'bg-sky-500/10 dark:bg-sky-500/10 border border-sky-500/30' : 'border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/50'}">
-            <button onclick="selectPattern('${pat.id}')" class="w-full text-left px-3 py-2.5 flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-bold truncate ${isActivePattern ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'}">${pat.title}</div>
-                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${pat.subtitle}</div>
-              </div>
-              <span class="shrink-0 px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold ${allDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">
-                ${revisedInPattern}/${pat.problems.length}
-              </span>
-            </button>
-            ${isActivePattern ? `
-              <div class="px-2 pb-2 space-y-0.5">
-                ${pat.problems.map((prob) => {
-                  const isProbActive = state.selectedProblemId === prob.id;
-                  const isRev = state.revisedSet.has(prob.id);
-                  return `
-                    <button onclick="selectProblem('${pat.id}', '${prob.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between gap-2 transition-colors ${isProbActive ? 'bg-sky-500 text-white font-semibold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80'}">
-                      <span class="truncate">${prob.title}</span>
-                      ${isRev ? `<svg class="w-3.5 h-3.5 shrink-0 ${isProbActive ? 'text-white' : 'text-emerald-500'}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>` : ''}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+      const query = state.searchQuery.trim().toLowerCase();
+      const items = LLD_DATA.filter(pattern => !query ||
+        [pattern.title, pattern.subtitle, pattern.coreIdea].some(text => text.toLowerCase().includes(query))
+      ).map(pattern => ({
+        title: pattern.title,
+        detail: pattern.subtitle,
+        done: pattern.problems.filter(problem => state.revisedSet.has(problem.id)).length,
+        total: pattern.problems.length,
+        current: !query && pattern.id === state.selectedPatternId,
+        select: () => selectPattern(pattern.id),
+      }));
+      if (query) {
+        for (const pattern of LLD_DATA) {
+          for (const problem of pattern.problems) {
+            const text = [problem.title, problem.statement, problem.coreIdea, ...problem.tags].join(' ');
+            if (text.toLowerCase().includes(query)) {
+              items.push({ title: problem.title, detail: pattern.title, select: () => selectProblem(pattern.id, problem.id) });
+            }
+          }
+        }
+      }
+      renderGuideList(items);
     }
 
     function renderMainContent() {
       const main = document.getElementById('main-content');
-      const mobileTitle = document.getElementById('mobile-header-title');
-
-      if (state.searchQuery) {
-        mobileTitle.textContent = 'Search Results';
-        main.innerHTML = renderSearchResults(state.searchQuery);
-        return;
-      }
-
       const pat = LLD_DATA.find(p => p.id === state.selectedPatternId) || LLD_DATA[0];
-      const tabs = `<div class="max-w-5xl mx-auto mb-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800"><button onclick="setPageTab('overview')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.activeTab === 'overview' ? 'border-sky-500 text-sky-600 dark:text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Pattern Overview</button><button onclick="setPageTab('problems')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.activeTab === 'problems' ? 'border-sky-500 text-sky-600 dark:text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Problems (${pat.problems.length})</button></div>`;
-      if (state.selectedProblemId) {
-        const prob = pat.problems.find(pr => pr.id === state.selectedProblemId);
-        if (prob) {
-          mobileTitle.textContent = prob.title;
-          main.innerHTML = tabs + renderProblemDetail(pat, prob);
-          return;
-        }
-      }
-
-      mobileTitle.textContent = pat.title;
-      main.innerHTML = tabs + (state.activeTab === 'problems' ? renderProblemList(pat) : renderPatternOverview(pat));
+      const problem = pat.problems.find(pr => pr.id === state.selectedProblemId);
+      const done = pat.problems.filter(pr => state.revisedSet.has(pr.id)).length;
+      const heading = `
+        <div class="guide-heading">
+          <div class="mb-2 flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${pat.category}</span>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${done}/${pat.problems.length} revised</span>
+          </div>
+          <h1>${pat.title}</h1>
+          <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">${pat.subtitle}</p>
+        </div>`;
+      const tabs = guideTabs(state.activeTab, 'Problems', pat.problems.length, 'setPageTab');
+      const content = problem ? renderProblemDetail(pat, problem) :
+        state.activeTab === 'problems' ? renderProblemList(pat) : renderPatternOverview(pat);
+      main.innerHTML = heading + tabs + content;
     }
 
     function setPageTab(tab) {
       state.activeTab = tab;
-      if (tab === 'overview') state.selectedProblemId = null;
+      state.selectedProblemId = null;
       renderMainContent();
+      window.scrollTo(0, 0);
     }
 
     function renderProblemList(pat) {
-      return `<div class="max-w-5xl mx-auto space-y-4 animate-fade-in pb-12"><div class="flex items-center justify-between"><h2 class="text-xl font-bold">Practice Problems (${pat.problems.length})</h2><span class="text-xs text-slate-500">Select a problem to view its solution</span></div><div class="grid gap-4">${pat.problems.map((prob, idx) => `<button onclick="selectProblem('${pat.id}', '${prob.id}')" class="w-full text-left p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition"><span class="text-xs font-mono text-slate-500">P${idx + 1} · ${prob.level}</span><h3 class="text-base font-bold mt-1">${prob.title}</h3><p class="text-sm text-slate-500 mt-2">${prob.statement}</p></button>`).join('')}</div></div>`;
-    }
-
-    function renderSearchResults(query) {
-      const q = query.toLowerCase();
-      const matchedPatterns = LLD_DATA.filter(pat =>
-        pat.title.toLowerCase().includes(q) ||
-        pat.subtitle.toLowerCase().includes(q) ||
-        pat.coreIdea.toLowerCase().includes(q)
-      );
-
-      const matchedProblems = [];
-      for (const pat of LLD_DATA) {
-        for (const prob of pat.problems) {
-          const hit =
-            prob.title.toLowerCase().includes(q) ||
-            prob.statement.toLowerCase().includes(q) ||
-            prob.coreIdea.toLowerCase().includes(q) ||
-            prob.tags.some(t => t.toLowerCase().includes(q));
-          if (hit) matchedProblems.push({ pat, prob });
-        }
-      }
-
-      if (matchedPatterns.length === 0 && matchedProblems.length === 0) {
-        return `
-          <div class="max-w-3xl mx-auto py-16 text-center animate-fade-in">
-            <p class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">No matches for "${escapeHtml(query)}"</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Try searching for "LRU", "DAG", "Rate Limiter", "Outbox", or "Locking".</p>
-            <button onclick="clearSearch()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white hover:bg-sky-600 transition-colors">Clear Search</button>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-            <div>
-              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Search Results for "${escapeHtml(query)}"</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${matchedPatterns.length} patterns • ${matchedProblems.length} problems</p>
-            </div>
-            <button onclick="clearSearch()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Clear</button>
-          </div>
-
-          ${matchedPatterns.length > 0 ? `
-            <section class="space-y-3">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Matching Patterns</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${matchedPatterns.map(pat => `
-                  <div onclick="selectPattern('${pat.id}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all">
-                    <div class="flex items-center justify-between mb-1">
-                      <span class="text-sm font-bold text-slate-900 dark:text-white">${pat.title}</span>
-                      <span class="text-[11px] font-mono text-sky-600 dark:text-sky-400">${pat.category}</span>
-                    </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">${pat.coreIdea}</p>
-                  </div>
-                `).join('')}
-              </div>
-            </section>
-          ` : ''}
-
-          ${matchedProblems.length > 0 ? `
-            <section class="space-y-3">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Matching Problems</h3>
-              <div class="grid grid-cols-1 gap-3">
-                ${matchedProblems.map(({ pat, prob }) => `
-                  <div onclick="selectProblem('${pat.id}', '${prob.id}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                      <span class="text-sm font-bold text-slate-900 dark:text-white">${prob.title}</span>
-                      <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-300">${pat.title}</span>
-                    </div>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-2">${prob.statement}</p>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${prob.tags.map(t => `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">${t}</span>`).join('')}
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </section>
-          ` : ''}
-        </div>
-      `;
+      return `<div class="max-w-5xl mx-auto space-y-4 animate-fade-in pb-12"><div class="flex items-center justify-between"><h2 class="text-xl font-bold">Practice Problems (${pat.problems.length})</h2><span class="text-xs text-slate-500">Select a problem to view its solution</span></div><div class="grid gap-4">${pat.problems.map((prob, idx) => `<button onclick="selectProblem('${pat.id}', '${prob.id}')" class="w-full text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition"><span class="text-xs font-mono text-slate-500">P${idx + 1} · ${prob.level}</span><h3 class="text-base font-bold mt-1">${prob.title}</h3><p class="text-sm text-slate-500 mt-2">${prob.statement}</p></button>`).join('')}</div></div>`;
     }
 
     function renderPatternOverview(pat) {
       return `
         <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
-          <!-- Pattern Header -->
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-            <div>
-              <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/20">${pat.category} Pattern</span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">${pat.subtitle}</span>
-              </div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">${pat.title}</h2>
-            </div>
-            <div class="text-xs font-mono text-slate-500 dark:text-slate-400">
-              ${pat.problems.filter(p => state.revisedSet.has(p.id)).length} of ${pat.problems.length} problems revised
-            </div>
-          </div>
-
           <!-- Core Idea Card -->
-          <section class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-sky-500/10 via-indigo-500/5 to-transparent border border-sky-500/25 dark:border-sky-500/20">
-            <div class="flex items-center gap-2 text-sky-700 dark:text-sky-400 font-bold text-sm mb-2">
+          <section class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-indigo-500/5 to-transparent border border-indigo-500/25 dark:border-indigo-500/20">
+            <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-bold text-sm mb-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 21h6"/></svg>
               Core Idea
             </div>
@@ -2554,7 +2268,7 @@ public class ConnectionPool {
           </section>
 
           <!-- Visual Architecture Diagram -->
-          <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <section class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Architecture &amp; Flow</h3>
             <div class="rounded-xl bg-slate-950 p-3 overflow-x-auto border border-slate-800">
               ${pat.diagram}
@@ -2563,7 +2277,7 @@ public class ConnectionPool {
 
           <!-- When to Use & Anti-Patterns -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <section class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
                 When to Use
@@ -2572,7 +2286,7 @@ public class ConnectionPool {
                 ${pat.whenToUse.map(item => `<li class="flex items-start gap-2"><span class="text-emerald-500 mt-1">•</span><span>${item}</span></li>`).join('')}
               </ul>
             </section>
-            <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <section class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400 mb-3 flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 Common Anti-Patterns
@@ -2584,7 +2298,7 @@ public class ConnectionPool {
           </div>
 
           <!-- Key Interview Signals -->
-          <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <section class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
             <h3 class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mb-3 flex items-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
               Key Interview Signals
@@ -2610,13 +2324,13 @@ public class ConnectionPool {
         <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
           <!-- Top Navigation & Sibling Switcher -->
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <button onclick="selectPattern('${pat.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+            <button onclick="selectPattern('${pat.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
               Back to ${pat.title}
             </button>
             <div class="flex flex-wrap items-center gap-1.5">
               ${pat.problems.map((p, i) => `
-                <button onclick="selectProblem('${pat.id}', '${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${p.id === prob.id ? 'bg-sky-500 text-white font-semibold shadow-sm' : 'bg-white dark:bg-[#1e293b] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-sky-500/40'}">
+                <button onclick="selectProblem('${pat.id}', '${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${p.id === prob.id ? 'bg-indigo-500 text-white font-semibold shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'}">
                   P${i + 1}
                 </button>
               `).join('')}
@@ -2632,23 +2346,23 @@ public class ConnectionPool {
               </div>
               <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">${prob.title}</h2>
             </div>
-            <button onclick="toggleRevised('${prob.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all active:scale-[0.98] ${isRev ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 shadow-sm' : 'bg-white dark:bg-[#1e293b] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'}">
+            <button onclick="toggleRevised('${prob.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all active:scale-[0.98] ${isRev ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'}">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
               ${isRev ? 'Marked as Revised' : 'Mark as Revised'}
             </button>
           </div>
 
           <!-- Problem Statement & Requirements -->
-          <section class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <section class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Problem Statement</h3>
               <p class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${prob.statement}</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div>
-                <h4 class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-2">Functional Requirements</h4>
+                <h4 class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-2">Functional Requirements</h4>
                 <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                  ${prob.functionalReqs.map(r => `<li class="flex items-start gap-2"><span class="text-sky-500 mt-0.5">▸</span><span>${r}</span></li>`).join('')}
+                  ${prob.functionalReqs.map(r => `<li class="flex items-start gap-2"><span class="text-indigo-500 mt-0.5">▸</span><span>${r}</span></li>`).join('')}
                 </ul>
               </div>
               <div>
@@ -2661,7 +2375,7 @@ public class ConnectionPool {
           </section>
 
           <!-- Core Idea Behind the Solution -->
-          <section class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-sky-500/10 to-transparent border border-indigo-500/30">
+          <section class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-indigo-500/10 to-transparent border border-indigo-500/30">
             <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm mb-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
               Core Idea Behind the Solution
@@ -2674,8 +2388,8 @@ public class ConnectionPool {
             <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Key Components &amp; Interfaces</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               ${prob.components.map(c => `
-                <div class="p-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
-                  <div class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400 mb-1">${c.name}</div>
+                <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">${c.name}</div>
                   <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">${c.role}</p>
                 </div>
               `).join('')}
@@ -2691,7 +2405,7 @@ public class ConnectionPool {
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
                 <span class="ml-2 text-xs font-mono font-semibold text-slate-300">${prob.language} — Production LLD Implementation</span>
               </div>
-              <button onclick="copyCode('${prob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1.5 transition-colors">
+              <button onclick="copyCode('${prob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 flex items-center gap-1.5 transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 Copy Code
               </button>
@@ -2704,7 +2418,7 @@ public class ConnectionPool {
             <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Key Trade-offs &amp; Follow-up Questions</h3>
             <div class="space-y-2.5">
               ${prob.tradeoffs.map((t, idx) => `
-                <div class="rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
                   <button onclick="toggleAccordion(${idx})" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
                     <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${t.q}</span>
                     <svg id="acc-icon-${idx}" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${idx === 0 ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
@@ -2718,15 +2432,15 @@ public class ConnectionPool {
           </section>
 
           <!-- Personal Notes -->
-          <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+          <section class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center justify-between mb-2">
               <label for="problem-notes" class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 Personal Revision Notes
               </label>
               <span id="note-save-status" class="text-[11px] font-mono text-emerald-500 opacity-0 transition-opacity">Saved</span>
             </div>
-            <textarea id="problem-notes" rows="3" oninput="saveNote('${prob.id}', this.value)" placeholder="Jot down edge cases, alternative locking ideas, or interview takeaways..." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">${escapeHtml(savedNote)}</textarea>
+            <textarea id="problem-notes" rows="3" oninput="saveNote('${prob.id}', this.value)" placeholder="Jot down edge cases, alternative locking ideas, or interview takeaways..." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all">${escapeHtml(savedNote)}</textarea>
           </section>
         </div>
       `;
@@ -2739,7 +2453,10 @@ public class ConnectionPool {
     }
 
     // Initialize App
-    initTheme();
+    document.getElementById('guide-search').addEventListener('input', event => {
+      state.searchQuery = event.target.value;
+      renderSidebar();
+    });
     renderAll();
   </script>
 </body>

@@ -3,36 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PatternHLD</title>
-  
-  <!-- Tailwind CSS -->
+  <title>High-level system design | Pattern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            slate: {
-              850: '#151e2e',
-              950: '#090d16',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/site.css" />
   <style>
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
@@ -59,140 +36,29 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-  <style>
-    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
-    html.dark body { background: var(--page); color: #e2e8f0; }
-    html.dark header, html.dark aside { background-color: rgba(14,20,34,.96); border-color: var(--line); }
-    html.dark #main-content { background: var(--page); }
-    html.dark main [class~="bg-white"], html.dark main [class~="bg-slate-50"] { background-color: var(--panel); border-color: var(--line); }
-    html.dark input, html.dark textarea { color-scheme: dark; }
-    ::selection { background: rgba(99,102,241,.32); color: #e0e7ff; }
-    a, button { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
-  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200 transition-colors duration-200">
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 h-16 border-b border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
-    <div class="h-full max-w-[1600px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
-      
-      <!-- Left: Mobile Menu Toggle + Brand -->
-      <div class="flex items-center gap-3">
-        <button id="mobile-menu-btn" aria-label="Toggle topics sidebar" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-          </svg>
-        </button>
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-sm shadow-indigo-500/20">
-            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">PatternHLD</h1>
-            <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">High-Level Architecture Handbook</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right: Overall Progress & Theme Toggle -->
-      <div class="flex items-center gap-3 sm:gap-5">
-        <a href="../" class="text-xs font-medium text-indigo-600 dark:text-indigo-300 hover:text-indigo-500 dark:hover:text-indigo-200" aria-label="Back to home">← Home</a>
-        <!-- Global Progress Pill -->
-        <div class="flex items-center gap-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full px-3 py-1.5">
-          <div class="hidden sm:block w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div id="global-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <span id="global-progress-text" class="text-xs font-mono font-medium text-slate-700 dark:text-slate-300">0/40 Revised</span>
-        </div>
-
-        <!-- Theme Toggle Button -->
-        <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-          <!-- Sun Icon (shown in dark mode) -->
-          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-          </svg>
-          <!-- Moon Icon (shown in light mode) -->
-          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace Layout -->
-  <div class="max-w-[1600px] mx-auto flex relative min-h-[calc(100vh-4rem)]">
-
-    <!-- Mobile Backdrop -->
-    <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden transition-opacity"></div>
-
-    <!-- Left Sidebar: Topic (Pattern) Selector -->
-    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-80 h-[calc(100vh-4rem)] bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
-      
-      <!-- Search & Category Filter -->
-      <div class="p-4 border-b border-slate-200 dark:border-slate-800/80 space-y-3">
-        <!-- Search Input -->
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-          </svg>
-          <input 
-            id="search-input" 
-            type="text" 
-            placeholder="Search architecture patterns or systems..." 
-            class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
-          />
-        </div>
-
-        <!-- Category Tabs -->
+<body class="pattern-site antialiased" data-track="hld">
+  <header class="site-header"></header>
+  <div class="guide-backdrop" hidden></div>
+  <div class="guide-layout">
+    <aside id="sidebar" class="guide-sidebar" aria-labelledby="guide-title">
         <div class="grid grid-cols-4 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
           <button data-filter="ALL" class="filter-tab py-1.5 text-[11px] font-medium rounded-md transition-all">All (10)</button>
           <button data-filter="Data & Storage" class="filter-tab py-1.5 text-[11px] font-medium rounded-md transition-all">Data (4)</button>
           <button data-filter="Resilience & Scale" class="filter-tab py-1.5 text-[11px] font-medium rounded-md transition-all">Scale (3)</button>
           <button data-filter="Distributed Infra" class="filter-tab py-1.5 text-[11px] font-medium rounded-md transition-all">Infra (3)</button>
         </div>
-      </div>
-
-      <!-- Pattern List -->
-      <nav id="pattern-list" class="flex-1 overflow-y-auto p-3 space-y-1.5">
-        <!-- Populated dynamically by JS -->
-      </nav>
-
-      <!-- Sidebar Footer -->
-      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span>Progress saved locally</span>
-        <button id="reset-progress-btn" class="text-rose-500 hover:text-rose-400 font-medium transition-colors">Reset All</button>
-      </div>
+      <div class="guide-actions"><button id="reset-progress-btn" class="guide-action" type="button">Reset progress</button></div>
     </aside>
-
-    <!-- Main Content Area -->
-    <main id="main-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
-      <!-- Populated dynamically by JS -->
-    </main>
-
+    <main id="main-content" class="guide-main" tabindex="-1"></main>
   </div>
+  <script src="../assets/site.js"></script>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg border border-slate-700 dark:border-slate-300 opacity-0 pointer-events-none transform translate-y-2 transition-all duration-200">
     Copied to clipboard
   </div>
 
-  <!-- Confirmation Modal (Custom, no native confirm/alert) -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl max-w-sm w-full p-5 shadow-2xl">
-      <h3 class="text-base font-semibold text-slate-900 dark:text-white">Reset Revision Progress?</h3>
-      <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">This will unmark all revised problems across all 10 patterns. This action cannot be undone.</p>
-      <div class="mt-5 flex justify-end gap-2.5">
-        <button id="cancel-reset-btn" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Cancel</button>
-        <button id="confirm-reset-btn" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-rose-600 text-white hover:bg-rose-500 transition-colors">Reset Progress</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Application Data & Logic -->
   <script>
     /**
      * ============================================================================
@@ -2177,7 +2043,6 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
      */
     const STORAGE_KEYS = {
       REVISED: 'staffprep_revised_v1',
-      THEME: 'staffprep_theme_v1',
       RECALL_MODE: 'staffprep_recall_mode_v1',
       SELECTED_PATTERN: 'staffprep_selected_pattern_v1'
     };
@@ -2196,26 +2061,6 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
     // Ensure selectedPatternId is valid
     if (!PATTERNS.some(p => p.id === state.selectedPatternId)) {
       state.selectedPatternId = PATTERNS[0].id;
-    }
-
-    /**
-     * ============================================================================
-     * THEME MANAGEMENT
-     * ============================================================================
-     */
-    function initTheme() {
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-      // Default to dark mode for sleek developer-handbook feel
-      if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
-        document.documentElement.classList.add('dark');
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
     }
 
     /**
@@ -2327,14 +2172,13 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
      */
     function renderGlobalProgress() {
       const { done, total } = getGlobalProgress();
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-      document.getElementById('global-progress-bar').style.width = `${pct}%`;
-      document.getElementById('global-progress-text').textContent = `${done}/${total} Revised`;
+      renderGuideProgress(done, total, 'revised');
     }
 
     function renderFilterTabs() {
       document.querySelectorAll('.filter-tab').forEach(btn => {
         const isActive = btn.dataset.filter === state.categoryFilter;
+        btn.setAttribute('aria-pressed', String(isActive));
         if (isActive) {
           btn.className = 'filter-tab py-1.5 text-[11px] font-semibold rounded-md transition-all bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm';
         } else {
@@ -2344,7 +2188,6 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
     }
 
     function renderSidebar() {
-      const container = document.getElementById('pattern-list');
       const q = state.searchQuery.trim().toLowerCase();
 
       const filtered = PATTERNS.filter(pat => {
@@ -2362,55 +2205,13 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
         return inTitle || inExamples || inProblems;
       });
 
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-10 px-4">
-            <p class="text-xs text-slate-500 dark:text-slate-400">No patterns match "${escapeHtml(state.searchQuery)}"</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered.map(pat => {
-        const isSelected = pat.id === state.selectedPatternId;
-        const { done, total } = getPatternProgress(pat);
-        const isComplete = done === total;
-        const catMeta = getCategoryMeta(pat.category);
-
-        return `
-          <button 
-            onclick="selectPattern('${pat.id}')"
-            class="w-full text-left p-3 rounded-xl border transition-all duration-150 group ${
-              isSelected
-                ? 'bg-indigo-50/80 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 shadow-sm'
-                : 'bg-transparent border-transparent hover:bg-slate-100 dark:hover:bg-slate-900/80'
-            }"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <span class="text-xs sm:text-[13px] font-semibold leading-snug ${
-                isSelected ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'
-              }">
-                ${escapeHtml(pat.title)}
-              </span>
-              <span class="shrink-0 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-full border ${
-                isComplete
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-              }">
-                ${done}/${total}
-              </span>
-            </div>
-            <div class="mt-1.5 flex items-center gap-2">
-              <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded ${catMeta.badge}">
-                ${catMeta.short}
-              </span>
-              <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                ${escapeHtml(pat.shortDesc)}
-              </span>
-            </div>
-          </button>
-        `;
-      }).join('');
+      renderGuideList(filtered.map(pattern => ({
+        title: pattern.title,
+        detail: getCategoryMeta(pattern.category).short,
+        ...getPatternProgress(pattern),
+        current: !q && pattern.id === state.selectedPatternId,
+        select: () => selectPattern(pattern.id),
+      })));
     }
 
     function renderMainContent() {
@@ -2423,7 +2224,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
       const headerAndTabsHtml = `
         <section class="fade-in">
           <!-- Pattern Header -->
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5">
+          <div class="guide-heading flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-center gap-2 mb-2">
                 <span class="text-[11px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md ${catMeta.borderBadge}">
@@ -2433,16 +2234,16 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
                   ${done}/${total} Problems Revised
                 </span>
               </div>
-              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1>
                 ${escapeHtml(pattern.title)}
-              </h2>
+              </h1>
               <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
                 ${escapeHtml(pattern.shortDesc)}
               </p>
             </div>
 
             <!-- Key Metrics Badges -->
-            <div class="flex flex-wrap sm:justify-end gap-2 shrink-0">
+            <div class="flex flex-wrap gap-2">
               ${pattern.metrics.map(m => `
                 <div class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
                   <span class="text-slate-500 dark:text-slate-400 mr-1">${escapeHtml(m.label)}:</span>
@@ -2452,43 +2253,7 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
             </div>
           </div>
 
-          <!-- 2-Tab Navigation Bar -->
-          <div class="border-b border-slate-200 dark:border-slate-800/80 flex items-center gap-2 sm:gap-4 mb-6">
-            <button
-              onclick="setActiveTab('overview')"
-              class="relative pb-3 px-1 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
-                state.activeTab === 'overview'
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path>
-              </svg>
-              <span>Pattern Deep Dive &amp; Diagrams</span>
-              ${state.activeTab === 'overview' ? '<span class="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 dark:bg-indigo-400 rounded-full"></span>' : ''}
-            </button>
-
-            <button
-              onclick="setActiveTab('problems')"
-              class="relative pb-3 px-1 text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors ${
-                state.activeTab === 'problems'
-                  ? 'text-indigo-600 dark:text-indigo-400'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-              </svg>
-              <span>Interview Problems</span>
-              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-full ${
-                done === total
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-              }">${done}/${total}</span>
-              ${state.activeTab === 'problems' ? '<span class="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 dark:bg-indigo-400 rounded-full"></span>' : ''}
-            </button>
-          </div>
+          ${guideTabs(state.activeTab, 'Problems', total, 'setActiveTab')}
         </section>
       `;
 
@@ -2865,7 +2630,9 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
       state.selectedPatternId = patternId;
       state.activeTab = 'overview';
       localStorage.setItem(STORAGE_KEYS.SELECTED_PATTERN, patternId);
-      closeMobileSidebar();
+      state.searchQuery = '';
+      resetGuideSearch();
+      closeGuideDrawer();
       renderSidebar();
       renderMainContent();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2912,32 +2679,8 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
       }
     };
 
-    // Mobile Sidebar Controls
-    const sidebarEl = document.getElementById('sidebar');
-    const backdropEl = document.getElementById('sidebar-backdrop');
-
-    function openMobileSidebar() {
-      sidebarEl.classList.remove('-translate-x-full');
-      backdropEl.classList.remove('hidden');
-    }
-
-    function closeMobileSidebar() {
-      sidebarEl.classList.add('-translate-x-full');
-      backdropEl.classList.add('hidden');
-    }
-
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-      if (sidebarEl.classList.contains('-translate-x-full')) {
-        openMobileSidebar();
-      } else {
-        closeMobileSidebar();
-      }
-    });
-
-    backdropEl.addEventListener('click', closeMobileSidebar);
-
     // Search & Category Filter Listeners
-    document.getElementById('search-input').addEventListener('input', (e) => {
+    document.getElementById('guide-search').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       renderSidebar();
     });
@@ -2950,32 +2693,14 @@ Tenant C (20 jobs)  -> [Virtual Queue C] --+    (1 batch/tenant/round)  (Per-Ten
       });
     });
 
-    // Theme Toggle
-    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
-
-    // Reset Progress Modal
-    const resetModal = document.getElementById('reset-modal');
-    document.getElementById('reset-progress-btn').addEventListener('click', () => {
-      resetModal.classList.remove('hidden');
-      resetModal.classList.add('flex');
-    });
-
-    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
-      resetModal.classList.add('hidden');
-      resetModal.classList.remove('flex');
-    });
-
-    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+    bindProgressReset('reset-progress-btn', 'This clears all HLD revision progress saved in this browser.', () => {
       state.revisedSet.clear();
       saveRevised();
-      resetModal.classList.add('hidden');
-      resetModal.classList.remove('flex');
       renderAll();
       showToast('Revision progress reset');
     });
 
     // Initialize Application
-    initTheme();
     renderAll();
   </script>
 </body>

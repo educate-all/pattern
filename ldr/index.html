@@ -1,25 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" class="antialiased">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PatternLDR</title>
+  <title>Leadership &amp; behavioral | Pattern</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <script src="../assets/theme.js"></script>
+  <link rel="stylesheet" href="../assets/site.css" />
   <style>
     /* Subtle custom scrollbars for a refined executive feel */
     ::-webkit-scrollbar {
@@ -37,114 +27,15 @@
       background: rgba(148, 163, 184, 0.55);
     }
   </style>
-  <style>
-    :root { color-scheme: dark; --page: #080b14; --panel: #0e1422; --line: rgba(148,163,184,.16); }
-    html.dark body { background: var(--page); color: #e2e8f0; }
-    html.dark header, html.dark aside { background-color: rgba(14,20,34,.96); border-color: var(--line); }
-    html.dark main { background: var(--page); }
-    html.dark main [class~="bg-white"], html.dark main [class~="bg-slate-50"] { background-color: var(--panel); border-color: var(--line); }
-    html.dark input, html.dark textarea { color-scheme: dark; }
-    ::selection { background: rgba(99,102,241,.32); color: #e0e7ff; }
-    a, button { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
-  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200 selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-indigo-300">
-
-  <!-- App Shell -->
-  <div class="min-h-screen flex flex-col lg:flex-row">
-
-    <!-- Mobile Header -->
-    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-      <div class="flex items-center gap-3">
-        <button id="mobileMenuBtn" type="button" aria-label="Open navigation" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-sm">LDR</span>
-          <span class="font-semibold text-sm tracking-tight">PatternLDR</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="mobileProgressBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70">0/18</span>
-        <a href="../" class="text-xs font-medium text-indigo-600 dark:text-indigo-300" aria-label="Back to home">Home</a>
-        <button id="themeToggleMobile" type="button" aria-label="Toggle theme" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Mobile Drawer Backdrop -->
-    <div id="drawerBackdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
-
-    <!-- Sidebar Navigation -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static lg:h-screen lg:sticky lg:top-0 transition-transform duration-200 ease-out">
-      <!-- Brand Header -->
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-sm"></div>
-          <div>
-            <h1 class="font-semibold text-base tracking-tight leading-tight">PatternLDR</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Behavioral Interview Playbook</p>
-            <a href="../" class="mt-1 inline-flex text-xs font-medium text-indigo-600 dark:text-indigo-300 hover:text-indigo-500 dark:hover:text-indigo-200" aria-label="Back to home">← Home</a>
-          </div>
-        </div>
-        <div class="flex items-center gap-1">
-          <button id="themeToggleDesktop" type="button" aria-label="Toggle theme" class="hidden lg:inline-flex p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          </button>
-          <button id="closeDrawerBtn" type="button" aria-label="Close navigation" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Search Bar -->
-      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input id="searchInput" type="text" placeholder="Search 18 questions & signals..." class="w-full pl-9 pr-8 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition placeholder:text-slate-400" />
-          <button id="clearSearchBtn" type="button" aria-label="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Overall Progress -->
-      <div class="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <span class="font-medium text-slate-600 dark:text-slate-300">Overall Readiness</span>
-          <span id="overallProgressText" class="font-semibold text-indigo-600 dark:text-indigo-400">0 / 18 practiced</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="overallProgressBar" class="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <!-- Pattern List -->
-      <nav id="patternNav" class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Behavioral patterns">
-        <!-- Populated dynamically -->
-      </nav>
-
-      <!-- Sidebar Footer -->
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-        <span>6 Core Patterns</span>
-        <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Auto-saved
-        </span>
-      </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 min-w-0">
-      <div id="mainContainer" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        <!-- Populated dynamically -->
-      </div>
-    </main>
-
+<body class="pattern-site antialiased" data-track="ldr">
+  <header class="site-header"></header>
+  <div class="guide-backdrop" hidden></div>
+  <div class="guide-layout">
+    <aside id="sidebar" class="guide-sidebar" aria-labelledby="guide-title"></aside>
+    <main id="mainContainer" class="guide-main" tabindex="-1"></main>
   </div>
+  <script src="../assets/site.js"></script>
 
   <script>
     /**
@@ -887,8 +778,7 @@
      */
     const STORAGE_KEYS = {
       PRACTICED: 'staffprep_practiced_v1',
-      DRAFTS: 'staffprep_drafts_v1',
-      THEME: 'staffprep_theme_v1'
+      DRAFTS: 'staffprep_drafts_v1'
     };
 
     const state = {
@@ -922,23 +812,6 @@
       } catch (e) {
         // Ignore storage quota errors gracefully
       }
-    }
-
-    /**
-     * =========================================================================
-     * THEME MANAGEMENT
-     * =========================================================================
-     */
-    function initTheme() {
-      const saved = localStorage.getItem(STORAGE_KEYS.THEME);
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = saved ? saved === 'dark' : prefersDark;
-      document.documentElement.classList.toggle('dark', isDark);
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
     }
 
     /**
@@ -1066,192 +939,83 @@
     function renderProgress() {
       const total = getAllQuestions().length;
       const done = getPracticedCount();
-      const pct = Math.round((done / total) * 100);
-
-      document.getElementById('overallProgressText').textContent = `${done} / ${total} practiced`;
-      document.getElementById('overallProgressBar').style.width = `${pct}%`;
-      document.getElementById('mobileProgressBadge').textContent = `${done}/${total}`;
+      renderGuideProgress(done, total, 'practiced');
     }
 
     function renderSidebar() {
-      const nav = document.getElementById('patternNav');
-      nav.innerHTML = PATTERNS.map(p => {
-        const isActive = !state.searchQuery && state.selectedPatternId === p.id;
-        const done = getPracticedCount(p.id);
-        const total = p.questions.length;
-        const allDone = done === total;
-
-        return `
-          <button type="button" data-pattern-id="${p.id}"
-            class="pattern-nav-btn w-full text-left px-3 py-2.5 rounded-xl transition flex items-start gap-3 group ${
-              isActive
-                ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-200 dark:ring-indigo-800/70'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-            }">
-            <span class="text-xs font-semibold mt-0.5 px-1.5 py-0.5 rounded-md ${
-              isActive
-                ? 'bg-indigo-600 text-white'
-                : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 group-hover:bg-slate-300/70 dark:group-hover:bg-slate-700'
-            }">${p.number}</span>
-            <div class="flex-1 min-w-0">
-              <div class="text-sm font-medium leading-snug truncate">${escapeHTML(p.shortTitle)}</div>
-              <div class="mt-1 flex items-center gap-2">
-                <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full rounded-full ${allDone ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all" style="width: ${(done / total) * 100}%"></div>
-                </div>
-                <span class="text-[11px] font-medium ${allDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}">${done}/${total}</span>
-              </div>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      nav.querySelectorAll('.pattern-nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.searchQuery = '';
-          document.getElementById('searchInput').value = '';
-          document.getElementById('clearSearchBtn').classList.add('hidden');
-          state.selectedPatternId = btn.dataset.patternId;
-          state.selectedQuestionId = null;
-          resetTimer();
-          closeDrawer();
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+      const q = state.searchQuery.trim().toLowerCase();
+      const patterns = PATTERNS.filter(pattern => !q ||
+        [pattern.title, pattern.tagline].some(text => text.toLowerCase().includes(q))
+      );
+      const items = patterns.map(pattern => ({
+        title: pattern.shortTitle,
+        done: getPracticedCount(pattern.id),
+        total: pattern.questions.length,
+        current: !q && pattern.id === state.selectedPatternId,
+        select: () => selectEntry(pattern.id),
+      }));
+      if (q) {
+        const matches = getAllQuestions().filter(item => {
+          const haystack = [
+            item.title,
+            item.coreIdea,
+            item.intent,
+            item.patternTitle,
+            ...item.greenFlags,
+            ...item.redFlags
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
         });
-      });
+        items.push(...matches.map(item => ({
+          title: item.title,
+          detail: item.patternTitle,
+          select: () => selectEntry(item.patternId, item.id),
+        })));
+      }
+      renderGuideList(items);
     }
 
-    /**
-     * =========================================================================
-     * RENDERING: MAIN CONTENT
-     * =========================================================================
-     */
+    function selectEntry(patternId, questionId = null) {
+      state.searchQuery = '';
+      state.selectedPatternId = patternId;
+      state.selectedQuestionId = questionId;
+      state.pageTab = questionId ? 'questions' : 'overview';
+      state.activeTab = 'breakdown';
+      resetGuideSearch();
+      resetTimer();
+      closeGuideDrawer();
+      renderAll();
+      window.scrollTo(0, 0);
+    }
+
     function renderMain() {
       const container = document.getElementById('mainContainer');
-
-      // 1. Search Results View
-      if (state.searchQuery.trim().length > 0 && !state.selectedQuestionId) {
-        renderSearchResults(container);
-        return;
-      }
-
-      // 2. Question Deep-Dive View
-      if (state.selectedQuestionId) {
-        const pattern = getPatternById(state.selectedPatternId);
-        const question = getQuestionById(state.selectedPatternId, state.selectedQuestionId);
-        if (question) {
-          renderQuestionDetail(container, pattern, question);
-          container.insertAdjacentHTML('afterbegin', `<div class="mb-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800"><button type="button" onclick="setPageTab('overview')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'overview' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Pattern Overview</button><button type="button" onclick="setPageTab('questions')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'questions' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Questions (${pattern.questions.length})</button></div>`);
-          return;
-        }
-      }
-
-      // 3. Pattern Overview + Question List View
       const pattern = getPatternById(state.selectedPatternId);
-      container.innerHTML = `<div class="mb-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800"><button type="button" onclick="setPageTab('overview')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'overview' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Pattern Overview</button><button type="button" onclick="setPageTab('questions')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'questions' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Questions (${pattern.questions.length})</button></div>`;
-      const tabs = container.innerHTML;
-      renderPatternOverview(container, pattern);
-      container.insertAdjacentHTML('afterbegin', tabs);
-      const overview = container.querySelector('.space-y-8');
-      if (overview) {
-        const children = [...overview.children];
-        children.forEach((child, index) => {
-          if (index === 0) return;
-          const isQuestionList = child.querySelector('.question-card');
-          child.classList.toggle('hidden', state.pageTab === 'questions' ? !isQuestionList : !!isQuestionList);
-        });
-      }
+      const question = getQuestionById(pattern.id, state.selectedQuestionId);
+      const done = getPracticedCount(pattern.id);
+      const heading = `
+        <div class="guide-heading">
+          <p class="mb-2 text-xs font-mono text-slate-500 dark:text-slate-400">${done}/${pattern.questions.length} practiced</p>
+          <h1>${escapeHTML(pattern.title)}</h1>
+          <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">${escapeHTML(pattern.tagline)}</p>
+        </div>`;
+      if (question) renderQuestionDetail(container, pattern, question);
+      else renderPatternOverview(container, pattern);
+      container.insertAdjacentHTML('afterbegin', heading + guideTabs(state.pageTab, 'Questions', pattern.questions.length, 'setPageTab', 'questions'));
     }
 
     function setPageTab(tab) {
       state.pageTab = tab;
       state.selectedQuestionId = null;
+      resetTimer();
       renderMain();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderSearchResults(container) {
-      const q = state.searchQuery.trim().toLowerCase();
-      const matches = getAllQuestions().filter(item => {
-        const haystack = [
-          item.title,
-          item.coreIdea,
-          item.intent,
-          item.patternTitle,
-          ...item.greenFlags,
-          ...item.redFlags
-        ].join(' ').toLowerCase();
-        return haystack.includes(q);
-      });
-
-      container.innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Cross-Pattern Search</p>
-              <h2 class="text-2xl font-bold tracking-tight mt-1">Results for "${escapeHTML(state.searchQuery)}"</h2>
-            </div>
-            <span class="text-sm text-slate-500 dark:text-slate-400">${matches.length} ${matches.length === 1 ? 'question' : 'questions'} found</span>
-          </div>
-
-          ${matches.length === 0 ? `
-            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
-              <p class="text-slate-600 dark:text-slate-300 font-medium">No matching leadership-focused questions found.</p>
-              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try searching for keywords like "ambiguity", "migration", "incident", "mentor", or "scope".</p>
-            </div>
-          ` : `
-            <div class="grid gap-4">
-              ${matches.map(item => {
-                const isDone = !!state.practiced[item.id];
-                return `
-                  <button type="button" data-pid="${item.patternId}" data-qid="${item.id}"
-                    class="search-result-card w-full text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-xs hover:shadow-md transition group">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                      <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        <span class="font-semibold text-indigo-600 dark:text-indigo-400">${item.patternNumber}</span> ${escapeHTML(item.patternTitle)}
-                      </span>
-                      ${isDone ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Practiced
-                      </span>` : ''}
-                    </div>
-                    <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${escapeHTML(item.title)}</h3>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2">${escapeHTML(item.coreIdea)}</p>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          `}
-        </div>
-      `;
-
-      container.querySelectorAll('.search-result-card').forEach(card => {
-        card.addEventListener('click', () => {
-          state.selectedPatternId = card.dataset.pid;
-          state.selectedQuestionId = card.dataset.qid;
-          state.pageTab = 'questions';
-          state.activeTab = 'breakdown';
-          resetTimer();
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
+      window.scrollTo(0, 0);
     }
 
     function renderPatternOverview(container, pattern) {
-      const doneCount = getPracticedCount(pattern.id);
-
       container.innerHTML = `
         <div class="space-y-8">
-          <!-- Pattern Header -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Pattern ${pattern.number}</span>
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${doneCount} of ${pattern.questions.length} practiced</span>
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">${escapeHTML(pattern.title)}</h2>
-            <p class="text-base text-slate-600 dark:text-slate-400 max-w-3xl">${escapeHTML(pattern.tagline)}</p>
-          </div>
-
+          ${state.pageTab === 'overview' ? `
           <!-- Core Idea Card -->
           <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
             <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5">
@@ -1311,6 +1075,7 @@
               </ul>
             </div>
           </section>
+          ` : `
 
           <!-- Question List -->
           <section class="space-y-4">
@@ -1350,6 +1115,7 @@
               }).join('')}
             </div>
           </section>
+          `}
         </div>
       `;
 
@@ -1398,25 +1164,9 @@
             </div>
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">${escapeHTML(q.title)}</h2>
 
-            <!-- Tabs -->
-            <div class="mt-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
-              <button type="button" data-tab="breakdown"
-                class="detail-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition ${
-                  state.activeTab === 'breakdown'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }">
-                Deep-Dive Breakdown & Solution
-              </button>
-              <button type="button" data-tab="practice"
-                class="detail-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition inline-flex items-center gap-2 ${
-                  state.activeTab === 'practice'
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                }">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                Practice & Draft My Story
-              </button>
+            <div class="guide-tabs mt-5" role="group" aria-label="Question views">
+              <button type="button" data-tab="breakdown" class="detail-tab-btn guide-tab" aria-pressed="${state.activeTab === 'breakdown'}">Breakdown &amp; solution</button>
+              <button type="button" data-tab="practice" class="detail-tab-btn guide-tab" aria-pressed="${state.activeTab === 'practice'}">Practice &amp; draft</button>
             </div>
           </div>
 
@@ -1444,6 +1194,7 @@
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.tab;
           renderMain();
+          container.querySelector('.detail-tab-btn[aria-pressed="true"]').focus({ preventScroll: true });
         });
       });
 
@@ -1612,53 +1363,11 @@
       renderMain();
     }
 
-    /**
-     * =========================================================================
-     * MOBILE DRAWER & EVENT LISTENERS
-     * =========================================================================
-     */
-    const sidebar = document.getElementById('sidebar');
-    const backdrop = document.getElementById('drawerBackdrop');
-
-    function openDrawer() {
-      sidebar.classList.remove('-translate-x-full');
-      backdrop.classList.remove('hidden');
-    }
-
-    function closeDrawer() {
-      sidebar.classList.add('-translate-x-full');
-      backdrop.classList.add('hidden');
-    }
-
-    document.getElementById('mobileMenuBtn').addEventListener('click', openDrawer);
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-    backdrop.addEventListener('click', closeDrawer);
-
-    document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
-    document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
-
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-
-    searchInput.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value;
-      state.selectedQuestionId = null;
-      clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+    document.getElementById('guide-search').addEventListener('input', event => {
+      state.searchQuery = event.target.value;
       renderSidebar();
-      renderMain();
     });
 
-    clearSearchBtn.addEventListener('click', () => {
-      state.searchQuery = '';
-      searchInput.value = '';
-      clearSearchBtn.classList.add('hidden');
-      renderSidebar();
-      renderMain();
-      searchInput.focus();
-    });
-
-    // Initialize App
-    initTheme();
     renderAll();
   </script>
 </body>
