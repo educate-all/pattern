@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A focused engineering interview preparation hub for data structures, low-level design, system design, and leadership discussions." />
+  <title>Pattern — Engineering Interview Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#080b14] font-sans text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-56 left-1/2 h-[34rem] w-[58rem] -translate-x-1/2 rounded-full bg-indigo-600/15 blur-3xl"></div>
+    <div class="absolute right-0 top-[30rem] h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+  </div>
+
+  <div class="relative mx-auto flex min-h-screen max-w-6xl flex-col px-5 sm:px-8">
+    <header class="flex items-center justify-between border-b border-white/10 py-5">
+      <a href="./" class="flex items-center gap-3" aria-label="Pattern home">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/15 font-mono text-sm font-bold text-indigo-300">P</span>
+        <span class="text-lg font-semibold tracking-tight">pattern<span class="text-indigo-400">.</span></span>
+      </a>
+      <span class="hidden rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] tracking-wide text-slate-400 sm:inline-flex">ENGINEERING INTERVIEW PREP</span>
+    </header>
+
+    <main class="flex-1">
+      <section class="pb-16 pt-16 sm:pb-20 sm:pt-24">
+        <p class="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-indigo-300"><span class="h-px w-7 bg-indigo-400"></span>A practical preparation workspace</p>
+        <h1 class="max-w-4xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-6xl">Build confidence for every part of the <span class="bg-gradient-to-r from-indigo-300 via-sky-300 to-cyan-200 bg-clip-text text-transparent">engineering interview.</span></h1>
+        <p class="mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">Pattern brings focused revision guides together in one place. Practice problem-solving, sharpen design thinking, explore scalable architectures, and prepare to tell the story of your impact.</p>
+        <a href="#guides" class="mt-8 inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-950/40 transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-[#080b14]">Explore the guides <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section id="guides" class="pb-20" aria-labelledby="guides-heading">
+        <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">Your preparation library</p>
+            <h2 id="guides-heading" class="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Choose a track</h2>
+          </div>
+          <p class="text-sm text-slate-500">Four focused guides, one place to start.</p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <a href="../dsa/" class="group rounded-2xl border border-white/10 bg-white/[0.035] p-6 transition hover:-translate-y-0.5 hover:border-indigo-400/40 hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <div class="flex items-start justify-between"><span class="font-mono text-xs font-semibold text-indigo-300">01 / DSA</span><span class="text-slate-600 transition group-hover:translate-x-1 group-hover:text-indigo-300" aria-hidden="true">↗</span></div>
+            <h3 class="mt-5 text-xl font-semibold">Data structures &amp; algorithms</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Recognize common problem patterns, practice high-signal questions, and keep track of your revision.</p>
+            <span class="mt-5 inline-flex text-sm font-medium text-indigo-300">Open DSA guide <span class="ml-2" aria-hidden="true">→</span></span>
+          </a>
+
+          <a href="../lld/" class="group rounded-2xl border border-white/10 bg-white/[0.035] p-6 transition hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-sky-400">
+            <div class="flex items-start justify-between"><span class="font-mono text-xs font-semibold text-sky-300">02 / LLD</span><span class="text-slate-600 transition group-hover:translate-x-1 group-hover:text-sky-300" aria-hidden="true">↗</span></div>
+            <h3 class="mt-5 text-xl font-semibold">Low-level design</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Work through object-oriented design problems, core patterns, and the tradeoffs behind maintainable systems.</p>
+            <span class="mt-5 inline-flex text-sm font-medium text-sky-300">Open LLD guide <span class="ml-2" aria-hidden="true">→</span></span>
+          </a>
+
+          <a href="../hld/" class="group rounded-2xl border border-white/10 bg-white/[0.035] p-6 transition hover:-translate-y-0.5 hover:border-violet-400/40 hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-violet-400">
+            <div class="flex items-start justify-between"><span class="font-mono text-xs font-semibold text-violet-300">03 / HLD</span><span class="text-slate-600 transition group-hover:translate-x-1 group-hover:text-violet-300" aria-hidden="true">↗</span></div>
+            <h3 class="mt-5 text-xl font-semibold">High-level system design</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Practice framing requirements, sizing systems, and reasoning about architecture, scale, and reliability.</p>
+            <span class="mt-5 inline-flex text-sm font-medium text-violet-300">Open HLD guide <span class="ml-2" aria-hidden="true">→</span></span>
+          </a>
+
+          <a href="../ldr/" class="group rounded-2xl border border-white/10 bg-white/[0.035] p-6 transition hover:-translate-y-0.5 hover:border-amber-400/40 hover:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-amber-400">
+            <div class="flex items-start justify-between"><span class="font-mono text-xs font-semibold text-amber-300">04 / LDR</span><span class="text-slate-600 transition group-hover:translate-x-1 group-hover:text-amber-300" aria-hidden="true">↗</span></div>
+            <h3 class="mt-5 text-xl font-semibold">Leadership &amp; behavioral</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Prepare clear, specific stories about ownership, collaboration, difficult decisions, and measurable impact.</p>
+            <span class="mt-5 inline-flex text-sm font-medium text-amber-300">Open LDR guide <span class="ml-2" aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <span>Pattern · A focused space for interview preparation</span>
+      <span class="font-mono">DSA&nbsp; / &nbsp;LLD&nbsp; / &nbsp;HLD&nbsp; / &nbsp;LDR</span>
+    </footer>
+  </div>
+</body>
+</html>
