@@ -2175,6 +2175,7 @@ public class ConnectionPool {
     const state = {
       selectedPatternId: LLD_DATA[0].id,
       selectedProblemId: null,
+      activeTab: 'overview',
       searchQuery: '',
       revisedSet: loadJsonSet(STORAGE_KEYS.REVISED),
       notesMap: loadJsonMap(STORAGE_KEYS.NOTES)
@@ -2246,6 +2247,7 @@ public class ConnectionPool {
     function selectPattern(patternId) {
       state.selectedPatternId = patternId;
       state.selectedProblemId = null;
+      state.activeTab = 'overview';
       state.searchQuery = '';
       const input = document.getElementById('search-input');
       if (input) input.value = '';
@@ -2258,6 +2260,7 @@ public class ConnectionPool {
     function selectProblem(patternId, problemId) {
       state.selectedPatternId = patternId;
       state.selectedProblemId = problemId;
+      state.activeTab = 'problems';
       state.searchQuery = '';
       const input = document.getElementById('search-input');
       if (input) input.value = '';
@@ -2420,17 +2423,28 @@ public class ConnectionPool {
       }
 
       const pat = LLD_DATA.find(p => p.id === state.selectedPatternId) || LLD_DATA[0];
+      const tabs = `<div class="max-w-5xl mx-auto mb-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800"><button onclick="setPageTab('overview')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.activeTab === 'overview' ? 'border-sky-500 text-sky-600 dark:text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Pattern Overview</button><button onclick="setPageTab('problems')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.activeTab === 'problems' ? 'border-sky-500 text-sky-600 dark:text-sky-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Problems (${pat.problems.length})</button></div>`;
       if (state.selectedProblemId) {
         const prob = pat.problems.find(pr => pr.id === state.selectedProblemId);
         if (prob) {
           mobileTitle.textContent = prob.title;
-          main.innerHTML = renderProblemDetail(pat, prob);
+          main.innerHTML = tabs + renderProblemDetail(pat, prob);
           return;
         }
       }
 
       mobileTitle.textContent = pat.title;
-      main.innerHTML = renderPatternOverview(pat);
+      main.innerHTML = tabs + (state.activeTab === 'problems' ? renderProblemList(pat) : renderPatternOverview(pat));
+    }
+
+    function setPageTab(tab) {
+      state.activeTab = tab;
+      if (tab === 'overview') state.selectedProblemId = null;
+      renderMainContent();
+    }
+
+    function renderProblemList(pat) {
+      return `<div class="max-w-5xl mx-auto space-y-4 animate-fade-in pb-12"><div class="flex items-center justify-between"><h2 class="text-xl font-bold">Practice Problems (${pat.problems.length})</h2><span class="text-xs text-slate-500">Select a problem to view its solution</span></div><div class="grid gap-4">${pat.problems.map((prob, idx) => `<button onclick="selectProblem('${pat.id}', '${prob.id}')" class="w-full text-left p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition"><span class="text-xs font-mono text-slate-500">P${idx + 1} · ${prob.level}</span><h3 class="text-base font-bold mt-1">${prob.title}</h3><p class="text-sm text-slate-500 mt-2">${prob.statement}</p></button>`).join('')}</div></div>`;
     }
 
     function renderSearchResults(query) {
@@ -2584,39 +2598,6 @@ public class ConnectionPool {
             </div>
           </section>
 
-          <!-- Problems List -->
-          <section class="pt-2">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Practice Problems (${pat.problems.length})</h3>
-              <span class="text-xs text-slate-500 dark:text-slate-400">Click any problem to view solution &amp; trade-offs</span>
-            </div>
-            <div class="grid grid-cols-1 gap-4">
-              ${pat.problems.map((prob, idx) => {
-                const isRev = state.revisedSet.has(prob.id);
-                return `
-                  <div onclick="selectProblem('${pat.id}', '${prob.id}')" class="group cursor-pointer p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 dark:hover:border-sky-400/50 shadow-sm hover:shadow-md transition-all">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
-                      <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">0${idx + 1}</span>
-                        <h4 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">${prob.title}</h4>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">${prob.level}</span>
-                        <button onclick="toggleRevised('${prob.id}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 border transition-colors ${isRev ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'}">
-                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
-                          ${isRev ? 'Revised' : 'Mark Revised'}
-                        </button>
-                      </div>
-                    </div>
-                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-3">${prob.statement}</p>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      ${prob.tags.map(tag => `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800">${tag}</span>`).join('')}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </section>
         </div>
       `;
     }

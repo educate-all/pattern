@@ -894,6 +894,7 @@
     const state = {
       selectedPatternId: PATTERNS[0].id,
       selectedQuestionId: null, // null means Pattern Overview + Question List view
+      pageTab: 'overview',
       activeTab: 'breakdown', // 'breakdown' | 'practice'
       searchQuery: '',
       practiced: loadJSON(STORAGE_KEYS.PRACTICED, {}),
@@ -1140,13 +1141,33 @@
         const question = getQuestionById(state.selectedPatternId, state.selectedQuestionId);
         if (question) {
           renderQuestionDetail(container, pattern, question);
+          container.insertAdjacentHTML('afterbegin', `<div class="mb-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800"><button type="button" onclick="setPageTab('overview')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'overview' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Pattern Overview</button><button type="button" onclick="setPageTab('questions')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'questions' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Questions (${pattern.questions.length})</button></div>`);
           return;
         }
       }
 
       // 3. Pattern Overview + Question List View
       const pattern = getPatternById(state.selectedPatternId);
+      container.innerHTML = `<div class="mb-6 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800"><button type="button" onclick="setPageTab('overview')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'overview' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Pattern Overview</button><button type="button" onclick="setPageTab('questions')" class="px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px ${state.pageTab === 'questions' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}">Questions (${pattern.questions.length})</button></div>`;
+      const tabs = container.innerHTML;
       renderPatternOverview(container, pattern);
+      container.insertAdjacentHTML('afterbegin', tabs);
+      const overview = container.querySelector('.space-y-8');
+      if (overview) {
+        const children = [...overview.children];
+        children.forEach((child, index) => {
+          if (index === 0) return;
+          const isQuestionList = child.querySelector('.question-card');
+          child.classList.toggle('hidden', state.pageTab === 'questions' ? !isQuestionList : !!isQuestionList);
+        });
+      }
+    }
+
+    function setPageTab(tab) {
+      state.pageTab = tab;
+      state.selectedQuestionId = null;
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderSearchResults(container) {
@@ -1207,6 +1228,7 @@
         card.addEventListener('click', () => {
           state.selectedPatternId = card.dataset.pid;
           state.selectedQuestionId = card.dataset.qid;
+          state.pageTab = 'questions';
           state.activeTab = 'breakdown';
           resetTimer();
           renderAll();
@@ -1334,6 +1356,7 @@
       container.querySelectorAll('.question-card').forEach(card => {
         card.addEventListener('click', () => {
           state.selectedQuestionId = card.dataset.qid;
+          state.pageTab = 'questions';
           state.activeTab = 'breakdown';
           resetTimer();
           renderMain();
