@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLD Revision Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151f32',
+              950: '#0b1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+    }
+    /* Smooth fade-in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden transition-opacity" onclick="toggleSidebar(false)"></div>
+
+  <!-- Main App Shell -->
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-80 max-w-[85vw] transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 flex flex-col bg-white dark:bg-[#0b1120] border-r border-slate-200 dark:border-slate-800/80 transition-transform duration-200 ease-in-out">
+
+      <!-- Sidebar Header -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800/80">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-500 flex items-center justify-center shadow-sm shadow-sky-500/20 text-white font-bold text-xs">
+              LLD
+            </div>
+            <div>
+              <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-tight">LLD Revision Hub</h1>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Low-Level Design Patterns &amp; Practice</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+              <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <!-- Close Sidebar (Mobile) -->
+            <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Revision / Random Problem Button -->
+        <button onclick="openRandomProblem()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-sky-500/15 to-indigo-500/15 hover:from-sky-500/25 hover:to-indigo-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 transition-all active:scale-[0.99]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          Quick Revision: Random Problem
+        </button>
+
+        <!-- Mastery Progress -->
+        <div class="mt-3.5">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-medium text-slate-600 dark:text-slate-400">Mastery Progress</span>
+            <span id="global-progress-text" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">0 / 14</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative mt-3.5">
+          <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="search-input" type="text" placeholder="Search patterns, problems, tags..." oninput="handleSearch(this.value)" class="w-full pl-9 pr-8 py-2 text-xs rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all" />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pattern Navigation List -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <!-- Populated dynamically -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+        <span>6 Patterns • 14 Problems</span>
+        <span class="font-mono text-sky-600 dark:text-sky-400">LLD Ready</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Mobile Top Bar -->
+      <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#0b1120] border-b border-slate-200 dark:border-slate-800">
+        <button onclick="toggleSidebar(true)" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span id="mobile-header-title" class="text-sm font-bold truncate px-2">LLD Revision Hub</span>
+        <button onclick="openRandomProblem()" title="Random Problem" class="p-2 -mr-2 rounded-lg text-sky-600 dark:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+      </header>
+
+      <!-- Scrollable Workspace -->
+      <main id="main-content" class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
+        <!-- Rendered dynamically -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-xl border border-slate-700/80">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toast-message">Copied to clipboard</span>
+  </div>
+
+  <!-- Application Data & Logic -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE LLD DATASET (6 PATTERNS, 14 PROBLEMS)
+    // =========================================================================
+    const LLD_DATA = [
+      {
+        id: 'state-machine',
+        title: 'State Machine Pattern',
+        subtitle: 'Lifecycle & Determinism',
+        category: 'Behavioral',
+        coreIdea: 'Models an entity whose behavior and valid operations strictly depend on its current lifecycle state. In production systems, a State Machine is not just an OOP enum switch—it is a deterministic, auditable transition engine that guarantees invariants under concurrent mutations, idempotent retries, and partial failures.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs><rect x="20" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="80" y="65" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">CREATED</text><line x1="140" y1="60" x2="210" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr1)"/><text x="175" y="52" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Event</text><rect x="215" y="38" width="150" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="290" y="58" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Guard + CAS</text><text x="290" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Transition Table</text><line x1="365" y1="60" x2="435" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr1)"/><rect x="440" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="500" y="65" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">NEXT_STATE</text><line x1="560" y1="60" x2="610" y2="60" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr1)"/><rect x="615" y="38" width="90" height="44" rx="10" fill="#0f172a" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/><text x="660" y="58" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">Outbox /</text><text x="660" y="72" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">Audit Log</text></svg>',
+        whenToUse: [
+          'Entities with strict lifecycle rules (orders, payments, workflows, jobs, elevators).',
+          'When invalid transitions must be rejected deterministically with clear error semantics.',
+          'When side effects (notifications, refunds, webhooks) must be tied cleanly to state transitions.',
+          'When auditability and replay of state history are required.'
+        ],
+        antiPatterns: [
+          'Scattering nested if/else state checks across multiple service classes.',
+          'Performing external network I/O (e.g., payment gateway calls) while holding an entity lock.',
+          'Allowing direct setter mutations like order.setStatus(SHIPPED) that bypass transition validation.',
+          'Ignoring idempotency keys when duplicate events arrive out of order.'
+        ],
+        interviewSignals: [
+          'Explicit transition table (State + Event -> NextState + Guard + SideEffect) rather than ad-hoc conditionals.',
+          'Optimistic concurrency control (version / CAS) to prevent lost updates on concurrent transitions.',
+          'Idempotent event handling: duplicate events for an already-applied transition return success safely.',
+          'Separation of state persistence from asynchronous side effects via the Transactional Outbox pattern.'
+        ],
+        problems: [
+          {
+            id: 'order-payment-lifecycle',
+            title: 'Order & Payment Lifecycle Engine',
+            level: 'Advanced',
+            tags: ['Idempotency', 'CAS / Versioning', 'Compensating States', 'Outbox'],
+            statement: 'Design an Order & Payment Lifecycle Engine that manages transitions from CREATED -> PAYMENT_PENDING -> PAID -> FULFILLED, including cancellations, timeouts, and refunds under concurrent webhook callbacks and retries.',
+            functionalReqs: [
+              'Support deterministic transitions triggered by domain events (InitiatePayment, PaymentSucceeded, PaymentFailed, Cancel, Refund).',
+              'Guarantee idempotency when payment gateway webhooks are delivered multiple times.',
+              'Support compensating transitions (e.g., refund if cancellation races with payment capture).',
+              'Record an immutable audit trail of every state change.'
+            ],
+            nonFunctionalReqs: [
+              'Thread-safe under concurrent API calls and webhook deliveries for the same order.',
+              'Zero external I/O inside critical sections.',
+              'Extensible to add new states (e.g., PARTIALLY_REFUNDED) without modifying existing transition handlers.'
+            ],
+            coreIdea: 'Model transitions as a declarative table keyed by (CurrentState, EventType) with guard predicates and versioned optimistic locking (CAS). Persist the new state, idempotency key, and outbox event atomically so duplicate webhooks become safe no-ops and side effects execute reliably outside locks.',
+            components: [
+              { name: 'OrderState / OrderEvent', role: 'Enums defining valid finite states and incoming domain triggers.' },
+              { name: 'TransitionRule', role: 'Encapsulates target state, guard predicate, and post-transition domain event.' },
+              { name: 'OrderStateMachine', role: 'Stateless engine validating transitions via an immutable Map<State, Map<Event, TransitionRule>>.' },
+              { name: 'OrderRepository (CAS)', role: 'Persists state changes using expected version numbers and records processed idempotency keys.' }
+            ],
+            language: 'Java',
+            code: `import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+enum OrderState {
+    CREATED, PAYMENT_PENDING, PAID, FULFILLED, CANCELLED, REFUND_PENDING, REFUNDED
+}
+
+enum OrderEvent {
+    START_PAYMENT, PAYMENT_SUCCEEDED, PAYMENT_FAILED, FULFILL, CANCEL, REFUND_COMPLETED
+}
+
+final class Order {
+    final String id;
+    OrderState state;
+    long version;
+    final Set<String> processedIdempotencyKeys = ConcurrentHashMap.newKeySet();
+    final List<String> auditLog = new ArrayList<>();
+
+    Order(String id) {
+        this.id = id;
+        this.state = OrderState.CREATED;
+        this.version = 0L;
+    }
+}
+
+final class TransitionRule {
+    final OrderState nextState;
+    final String outboxEventType;
+
+    TransitionRule(OrderState nextState, String outboxEventType) {
+        this.nextState = nextState;
+        this.outboxEventType = outboxEventType;
+    }
+}
+
+public class OrderLifecycleEngine {
+    private final Map<OrderState, Map<OrderEvent, TransitionRule>> transitions = new EnumMap<>(OrderState.class);
+    private final Map<String, Order> store = new ConcurrentHashMap<>();
+
+    public OrderLifecycleEngine() {
+        register(OrderState.CREATED, OrderEvent.START_PAYMENT, OrderState.PAYMENT_PENDING, "PaymentRequested");
+        register(OrderState.CREATED, OrderEvent.CANCEL, OrderState.CANCELLED, "OrderCancelled");
+        register(OrderState.PAYMENT_PENDING, OrderEvent.PAYMENT_SUCCEEDED, OrderState.PAID, "OrderPaid");
+        register(OrderState.PAYMENT_PENDING, OrderEvent.PAYMENT_FAILED, OrderState.CANCELLED, "PaymentFailed");
+        register(OrderState.PAYMENT_PENDING, OrderEvent.CANCEL, OrderState.CANCELLED, "OrderCancelled");
+        register(OrderState.PAID, OrderEvent.FULFILL, OrderState.FULFILLED, "OrderFulfilled");
+        register(OrderState.PAID, OrderEvent.CANCEL, OrderState.REFUND_PENDING, "RefundInitiated");
+        register(OrderState.REFUND_PENDING, OrderEvent.REFUND_COMPLETED, OrderState.REFUNDED, "OrderRefunded");
+    }
+
+    private void register(OrderState from, OrderEvent event, OrderState to, String outboxEvent) {
+        transitions
+            .computeIfAbsent(from, k -> new EnumMap<>(OrderEvent.class))
+            .put(event, new TransitionRule(to, outboxEvent));
+    }
+
+    public OrderState applyEvent(String orderId, OrderEvent event, String idempotencyKey) {
+        Order order = store.computeIfAbsent(orderId, Order::new);
+
+        // Per-entity synchronization simulates row-level CAS in a DB transaction
+        synchronized (order) {
+            if (order.processedIdempotencyKeys.contains(idempotencyKey)) {
+                return order.state; // Idempotent replay
+            }
+
+            Map<OrderEvent, TransitionRule> allowed = transitions.get(order.state);
+            TransitionRule rule = (allowed != null) ? allowed.get(event) : null;
+            if (rule == null) {
+                throw new IllegalStateException(
+                    "Invalid transition: " + order.state + " + " + event
+                );
+            }
+
+            OrderState previous = order.state;
+            order.state = rule.nextState;
+            order.version++;
+            order.processedIdempotencyKeys.add(idempotencyKey);
+            order.auditLog.add(Instant.now() + " " + previous + " -> " + order.state + " via " + event);
+
+            // Enqueue rule.outboxEventType atomically in same transaction
+            return order.state;
+        }
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'What if a CANCEL API call races with a PAYMENT_SUCCEEDED webhook?',
+                a: 'With CAS/row locking, one wins first. If PAYMENT_SUCCEEDED wins, the order is PAID and CANCEL transitions it to REFUND_PENDING (compensating action). If CANCEL wins, the late PAYMENT_SUCCEEDED webhook detects CANCELLED state and triggers an automatic refund workflow.'
+              },
+              {
+                q: 'Why not call the payment gateway inside the synchronized/transaction block?',
+                a: 'Holding locks or DB transactions across external network calls exhausts connection pools and risks split-brain states on timeouts. Instead, commit the state + outbox record first, then invoke external APIs asynchronously.'
+              }
+            ]
+          },
+          {
+            id: 'multi-elevator-dispatch',
+            title: 'Multi-Elevator Dispatch & Control System',
+            level: 'Intermediate',
+            tags: ['State Machine', 'LOOK Scheduling', 'Emergency Override', 'Concurrency'],
+            statement: 'Design a multi-elevator control system for a high-rise building supporting hall calls, cabin requests, direction-aware scheduling, maintenance mode, and fire emergency overrides.',
+            functionalReqs: [
+              'Handle external hall calls (floor + UP/DOWN) and internal cabin destination requests.',
+              'Prevent illegal operations (e.g., moving while doors are open, accepting calls in MAINTENANCE mode).',
+              'Support pluggable dispatch strategies (Nearest-Car, LOOK/SCAN, Zone-Based).',
+              'Allow immediate EMERGENCY override that sends all cars to the ground floor.'
+            ],
+            nonFunctionalReqs: [
+              'Concurrent hall calls from multiple floors must not starve any floor.',
+              'Clean separation between car physical state machine and fleet-level dispatcher.'
+            ],
+            coreIdea: 'Decouple each ElevatorCar (an independent finite state machine: IDLE, MOVING_UP, MOVING_DOWN, DOOR_OPEN, MAINTENANCE, EMERGENCY) from the ElevatorDispatcher (a Strategy-backed fleet coordinator). Each car maintains two sorted TreeSets (upStops ascending, downStops descending) to execute the LOOK algorithm cleanly.',
+            components: [
+              { name: 'ElevatorCar', role: 'Encapsulates current floor, state enum, and up/down TreeSet queues.' },
+              { name: 'DispatchStrategy', role: 'Scores candidate cars based on distance, direction alignment, and current load.' },
+              { name: 'ElevatorController', role: 'Receives hall calls, delegates selection to DispatchStrategy, and broadcasts emergency overrides.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
+
+enum CarState { IDLE, MOVING_UP, MOVING_DOWN, DOOR_OPEN, MAINTENANCE, EMERGENCY }
+enum Direction { UP, DOWN }
+
+final class ElevatorCar {
+    final int id;
+    private int currentFloor = 0;
+    private CarState state = CarState.IDLE;
+    private final TreeSet<Integer> upStops = new TreeSet<>();
+    private final TreeSet<Integer> downStops = new TreeSet<>(Collections.reverseOrder());
+    private final ReentrantLock lock = new ReentrantLock();
+
+    ElevatorCar(int id) { this.id = id; }
+
+    public void addStop(int floor) {
+        lock.lock();
+        try {
+            if (state == CarState.MAINTENANCE || state == CarState.EMERGENCY) {
+                throw new IllegalStateException("Car " + id + " unavailable: " + state);
+            }
+            if (floor > currentFloor) upStops.add(floor);
+            else if (floor < currentFloor) downStops.add(floor);
+            else state = CarState.DOOR_OPEN;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void step() {
+        lock.lock();
+        try {
+            if (state == CarState.MAINTENANCE) return;
+            if (state == CarState.EMERGENCY) {
+                if (currentFloor > 0) currentFloor--;
+                else state = CarState.DOOR_OPEN;
+                return;
+            }
+            if (state == CarState.DOOR_OPEN) {
+                state = chooseNextMovementState();
+                return;
+            }
+            if (state == CarState.MOVING_UP || (state == CarState.IDLE && !upStops.isEmpty())) {
+                state = CarState.MOVING_UP;
+                currentFloor++;
+                if (upStops.remove(currentFloor)) state = CarState.DOOR_OPEN;
+            } else if (state == CarState.MOVING_DOWN || (state == CarState.IDLE && !downStops.isEmpty())) {
+                state = CarState.MOVING_DOWN;
+                currentFloor--;
+                if (downStops.remove(currentFloor)) state = CarState.DOOR_OPEN;
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private CarState chooseNextMovementState() {
+        if (!upStops.isEmpty()) return CarState.MOVING_UP;
+        if (!downStops.isEmpty()) return CarState.MOVING_DOWN;
+        return CarState.IDLE;
+    }
+
+    public void triggerEmergency() {
+        lock.lock();
+        try {
+            upStops.clear();
+            downStops.clear();
+            state = CarState.EMERGENCY;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public int estimateCost(int floor, Direction dir) {
+        lock.lock();
+        try {
+            if (state == CarState.MAINTENANCE || state == CarState.EMERGENCY) return Integer.MAX_VALUE;
+            int dist = Math.abs(currentFloor - floor);
+            boolean aligned = (state == CarState.IDLE)
+                || (state == CarState.MOVING_UP && dir == Direction.UP && floor >= currentFloor)
+                || (state == CarState.MOVING_DOWN && dir == Direction.DOWN && floor <= currentFloor);
+            return aligned ? dist : dist + 20; // Penalty for opposite direction
+        } finally {
+            lock.unlock();
+        }
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why use LOOK (two TreeSets) instead of a simple FIFO queue?',
+                a: 'FIFO causes thrashing between top and bottom floors. LOOK services all requests in the current direction before reversing, reducing average wait time while preventing starvation.'
+              },
+              {
+                q: 'How do you handle a sudden weight-overload sensor event?',
+                a: 'Add a guard on the DOOR_OPEN -> MOVING transition: if currentLoadKg > maxCapacityKg, remain in DOOR_OPEN and emit an OverloadAlert event rather than transitioning to MOVING.'
+              }
+            ]
+          },
+          {
+            id: 'distributed-approval-workflow',
+            title: 'Distributed Approval Workflow Engine',
+            level: 'Advanced',
+            tags: ['Workflow DAG', 'Timeouts', 'Escalation', 'Rollback'],
+            statement: 'Design an enterprise approval workflow engine (e.g., expense or deployment approvals) supporting sequential and parallel approval stages, SLA timeouts with auto-escalation, and rejection rollbacks.',
+            functionalReqs: [
+              'Support multi-stage definitions: single approver, M-of-N quorum, and sequential stages.',
+              'Handle APPROVE, REJECT, REQUEST_CHANGES, and TIMEOUT_ESCALATE events.',
+              'Prevent unauthorized users from approving stages they are not assigned to.'
+            ],
+            nonFunctionalReqs: [
+              'Deterministic state resolution when parallel approvers act simultaneously.',
+              'Clear separation of workflow template (definition) and workflow instance (runtime state).'
+            ],
+            coreIdea: 'Separate the immutable WorkflowDefinition (ordered list of StageSpecs with quorum rules) from the mutable WorkflowInstance. Each stage runs its own mini state machine (PENDING -> IN_PROGRESS -> APPROVED/REJECTED/ESCALATED), and the parent workflow advances only when the active stage reaches a terminal state.',
+            components: [
+              { name: 'StageSpec', role: 'Immutable blueprint defining approver pool, required quorum, and SLA timeout.' },
+              { name: 'StageExecution', role: 'Runtime state tracking votes per approver and stage status.' },
+              { name: 'WorkflowEngine', role: 'Validates actor permissions, applies vote, evaluates quorum, and advances or terminates the workflow.' }
+            ],
+            language: 'TypeScript',
+            code: `type WorkflowStatus = 'PENDING' | 'IN_PROGRESS' | 'APPROVED' | 'REJECTED';
+type StageStatus = 'PENDING' | 'ACTIVE' | 'APPROVED' | 'REJECTED';
+
+interface StageSpec {
+  id: string;
+  approvers: Set<string>;
+  requiredApprovals: number;
+  escalationApprover: string;
+}
+
+interface StageRuntime {
+  spec: StageSpec;
+  status: StageStatus;
+  approvedBy: Set<string>;
+  rejectedBy?: string;
+}
+
+class ApprovalWorkflowInstance {
+  status: WorkflowStatus = 'IN_PROGRESS';
+  activeStageIndex = 0;
+  readonly stages: StageRuntime[];
+
+  constructor(specs: StageSpec[]) {
+    if (specs.length === 0) throw new Error('Workflow must have at least one stage');
+    this.stages = specs.map((spec, idx) => ({
+      spec,
+      status: idx === 0 ? 'ACTIVE' : 'PENDING',
+      approvedBy: new Set<string>(),
+    }));
+  }
+
+  public submitDecision(actorId: string, decision: 'APPROVE' | 'REJECT'): WorkflowStatus {
+    if (this.status !== 'IN_PROGRESS') {
+      throw new Error('Workflow already terminal: ' + this.status);
+    }
+
+    const stage = this.stages[this.activeStageIndex];
+    if (!stage.spec.approvers.has(actorId)) {
+      throw new Error('Unauthorized approver: ' + actorId);
+    }
+
+    if (decision === 'REJECT') {
+      stage.status = 'REJECTED';
+      stage.rejectedBy = actorId;
+      this.status = 'REJECTED';
+      return this.status;
+    }
+
+    // Idempotent approval per actor
+    stage.approvedBy.add(actorId);
+    if (stage.approvedBy.size >= stage.spec.requiredApprovals) {
+      stage.status = 'APPROVED';
+      this.advanceStage();
+    }
+    return this.status;
+  }
+
+  public handleTimeoutEscalation(): void {
+    if (this.status !== 'IN_PROGRESS') return;
+    const stage = this.stages[this.activeStageIndex];
+    stage.spec.approvers.add(stage.spec.escalationApprover);
+  }
+
+  private advanceStage(): void {
+    this.activeStageIndex++;
+    if (this.activeStageIndex >= this.stages.length) {
+      this.status = 'APPROVED';
+    } else {
+      this.stages[this.activeStageIndex].status = 'ACTIVE';
+    }
+  }
+}`,
+            tradeoffs: [
+              {
+                q: 'How should SLA timeouts be scheduled without polling every workflow row?',
+                a: 'Insert a delayed timer job (e.g., Redis ZSET / Kafka delayed topic / DB scheduled_at index) when a stage enters ACTIVE. When the timer fires, check if the stage is still ACTIVE before escalating.'
+              },
+              {
+                q: 'What if an approver is removed from the org mid-workflow?',
+                a: 'Decouple approvers by Role/Group IDs instead of hardcoded user IDs, resolving group membership dynamically at decision time.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'strategy-policy',
+        title: 'Strategy & Policy Engine',
+        subtitle: 'Extensibility & Rules',
+        category: 'Behavioral',
+        coreIdea: 'Encapsulates interchangeable algorithms or business policies behind a uniform interface so behavior can be selected, composed, or hot-swapped at runtime. In production systems, this evolves into a Policy Engine supporting per-tenant configuration, dynamic rule prioritization, and zero-downtime strategy rollouts.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/></marker></defs><rect x="20" y="38" width="130" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="85" y="65" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">Request Context</text><line x1="150" y1="60" x2="215" y2="60" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><rect x="220" y="34" width="150" height="52" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="295" y="57" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Policy Resolver</text><text x="295" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Tenant / Config</text><line x1="370" y1="48" x2="450" y2="26" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><line x1="370" y1="60" x2="450" y2="60" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><line x1="370" y1="72" x2="450" y2="94" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><rect x="455" y="10" width="230" height="28" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/><text x="570" y="28" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Strategy A (Token Bucket)</text><rect x="455" y="46" width="230" height="28" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/><text x="570" y="64" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Strategy B (Sliding Window)</text><rect x="455" y="82" width="230" height="28" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/><text x="570" y="100" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Strategy C (Weighted / Custom)</text></svg>',
+        whenToUse: [
+          'Multiple interchangeable algorithms (rate limiting, routing, pricing, eviction, sorting).',
+          'Per-tenant or per-route configurable behavior that changes without redeployment.',
+          'Complex business rules that need prioritization, composability, and audit explainability.'
+        ],
+        antiPatterns: [
+          'Giant switch statements checking algorithm type enums in every caller.',
+          'Leaking strategy-specific state or parameters into the shared interface.',
+          'Mutating shared configuration objects without atomic reference swaps, causing torn reads.'
+        ],
+        interviewSignals: [
+          'Open/Closed Principle: new strategies register via a factory/registry without editing core orchestration.',
+          'Lock-free hot-swapping of policies using immutable config snapshots and AtomicReference.',
+          'Returning rich decision objects (e.g., allowed + retryAfter + appliedRules) instead of bare booleans.',
+          'Clear conflict resolution when multiple policies apply (stackable vs. mutually exclusive vs. highest priority).'
+        ],
+        problems: [
+          {
+            id: 'multi-tenant-rate-limiter',
+            title: 'Multi-Tenant Rate Limiter',
+            level: 'Advanced',
+            tags: ['Token Bucket', 'Sliding Window', 'Hot-Swap Config', 'Thread Safety'],
+            statement: 'Design an in-process Multi-Tenant Rate Limiter supporting different algorithms per tenant (Token Bucket, Sliding Window Log), hot-swappable quotas at runtime, and rich rate-limit headers.',
+            functionalReqs: [
+              'Evaluate allowRequest(tenantId, cost) returning allowed, remaining, and retryAfterMs.',
+              'Support per-tenant algorithm selection and quota updates without restarting.',
+              'Provide a default fallback policy for unknown tenants.'
+            ],
+            nonFunctionalReqs: [
+              'Sub-millisecond latency with per-tenant lock granularity (no global lock contention).',
+              'Memory-safe cleanup of inactive tenant buckets.'
+            ],
+            coreIdea: 'Define a clean RateLimitStrategy interface returning a RateLimitDecision. Store per-tenant strategy instances in a ConcurrentHashMap and swap entire immutable policy instances via compute() on config updates so in-flight requests never observe half-updated quotas.',
+            components: [
+              { name: 'RateLimitStrategy', role: 'Uniform interface with tryAcquire(int cost) returning RateLimitDecision.' },
+              { name: 'TokenBucketStrategy', role: 'Lazy refill on demand using monotonic System.nanoTime()—no background timer threads needed.' },
+              { name: 'RateLimiterRegistry', role: 'Maps tenantId to strategy instance and supports atomic policy hot-swapping.' }
+            ],
+            language: 'Java',
+            code: `import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+final class RateLimitDecision {
+    final boolean allowed;
+    final long remaining;
+    final long retryAfterMs;
+
+    RateLimitDecision(boolean allowed, long remaining, long retryAfterMs) {
+        this.allowed = allowed;
+        this.remaining = remaining;
+        this.retryAfterMs = retryAfterMs;
+    }
+}
+
+interface RateLimitStrategy {
+    RateLimitDecision tryAcquire(int cost);
+}
+
+final class TokenBucketStrategy implements RateLimitStrategy {
+    private final double capacity;
+    private final double refillTokensPerNano;
+    private double availableTokens;
+    private long lastRefillNanos;
+    private final ReentrantLock lock = new ReentrantLock();
+
+    TokenBucketStrategy(long capacity, double refillPerSecond) {
+        this.capacity = capacity;
+        this.refillTokensPerNano = refillPerSecond / 1_000_000_000.0;
+        this.availableTokens = capacity;
+        this.lastRefillNanos = System.nanoTime();
+    }
+
+    @Override
+    public RateLimitDecision tryAcquire(int cost) {
+        lock.lock();
+        try {
+            refill();
+            if (availableTokens >= cost) {
+                availableTokens -= cost;
+                return new RateLimitDecision(true, (long) availableTokens, 0);
+            }
+            double deficit = cost - availableTokens;
+            long waitMs = (long) Math.ceil((deficit / refillTokensPerNano) / 1_000_000.0);
+            return new RateLimitDecision(false, 0, waitMs);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void refill() {
+        long now = System.nanoTime();
+        long elapsed = now - lastRefillNanos;
+        if (elapsed > 0) {
+            availableTokens = Math.min(capacity, availableTokens + elapsed * refillTokensPerNano);
+            lastRefillNanos = now;
+        }
+    }
+}
+
+public class MultiTenantRateLimiter {
+    private final ConcurrentHashMap<String, RateLimitStrategy> tenantStrategies = new ConcurrentHashMap<>();
+    private volatile long defaultCapacity = 100;
+    private volatile double defaultRefillPerSec = 10.0;
+
+    public void updateTenantPolicy(String tenantId, RateLimitStrategy newStrategy) {
+        // Atomic swap: zero torn reads for concurrent callers
+        tenantStrategies.put(tenantId, newStrategy);
+    }
+
+    public RateLimitDecision check(String tenantId, int cost) {
+        RateLimitStrategy strategy = tenantStrategies.computeIfAbsent(
+            tenantId,
+            k -> new TokenBucketStrategy(defaultCapacity, defaultRefillPerSec)
+        );
+        return strategy.tryAcquire(cost);
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why use System.nanoTime() instead of System.currentTimeMillis()?',
+                a: 'currentTimeMillis() is wall-clock time and can jump backwards on NTP syncs, breaking refill math. nanoTime() is strictly monotonic.'
+              },
+              {
+                q: 'How does lazy refill compare to a scheduled background refill thread?',
+                a: 'Lazy refill calculates elapsed tokens on request arrival in O(1) time with zero background thread overhead, easily scaling to millions of tenant buckets.'
+              }
+            ]
+          },
+          {
+            id: 'dynamic-pricing-engine',
+            title: 'Dynamic Surge Pricing & Discount Rules Engine',
+            level: 'Intermediate',
+            tags: ['Policy Engine', 'Rule Composition', 'Conflict Resolution', 'Explainability'],
+            statement: 'Design a pricing engine for a ride-hailing or e-commerce platform that computes final prices by composing base fare, surge multipliers, loyalty discounts, and promo codes with full price breakdown explainability.',
+            functionalReqs: [
+              'Evaluate multiple pricing rules in deterministic priority order.',
+              'Support both stackable rules and mutually exclusive promotions (e.g., best discount wins).',
+              'Enforce price floor/ceiling invariants (price never goes negative).',
+              'Return an itemized breakdown explaining every adjustment applied.'
+            ],
+            nonFunctionalReqs: [
+              'Adding a new rule must not require modifying the core PricingEngine.',
+              'Pure, stateless rule evaluation for easy unit testing and replay.'
+            ],
+            coreIdea: 'Model each PricingRule as a pure Strategy with a priority, exclusivity group, and apply(PricingContext) function. The PricingEngine sorts applicable rules, resolves exclusive groups by selecting the best customer discount, accumulates an immutable ledger of LineItems, and clamps the final total.',
+            components: [
+              { name: 'PricingContext', role: 'Immutable input snapshot (baseAmount, demandRatio, userTier, couponCode).' },
+              { name: 'PricingRule', role: 'Interface with id, priority, group, matches(ctx), and evaluate(currentAmount, ctx).' },
+              { name: 'PricingResult', role: 'Final clamped amount plus ordered list of applied rule adjustments for receipts/debugging.' }
+            ],
+            language: 'TypeScript',
+            code: `interface PricingContext {
+  readonly baseAmount: number;
+  readonly demandRatio: number;
+  readonly userTier: 'STANDARD' | 'GOLD';
+  readonly couponCode?: string;
+}
+
+interface PriceAdjustment {
+  ruleId: string;
+  delta: number;
+  reason: string;
+}
+
+interface PricingRule {
+  readonly id: string;
+  readonly priority: number; // Lower runs first
+  readonly exclusiveGroup?: string;
+  matches(ctx: PricingContext): boolean;
+  computeDelta(currentAmount: number, ctx: PricingContext): PriceAdjustment;
+}
+
+class SurgePricingRule implements PricingRule {
+  readonly id = 'SURGE_MULTIPLIER';
+  readonly priority = 10;
+  matches(ctx: PricingContext): boolean {
+    return ctx.demandRatio > 1.5;
+  }
+  computeDelta(currentAmount: number, ctx: PricingContext): PriceAdjustment {
+    const multiplier = Math.min(2.5, 1 + (ctx.demandRatio - 1.5) * 0.5);
+    const delta = Number((currentAmount * (multiplier - 1)).toFixed(2));
+    return { ruleId: this.id, delta, reason: 'High demand surge x' + multiplier.toFixed(2) };
+  }
+}
+
+class GoldLoyaltyDiscountRule implements PricingRule {
+  readonly id = 'GOLD_10_PCT';
+  readonly priority = 20;
+  readonly exclusiveGroup = 'DISCOUNT';
+  matches(ctx: PricingContext): boolean {
+    return ctx.userTier === 'GOLD';
+  }
+  computeDelta(currentAmount: number): PriceAdjustment {
+    const delta = -Number((currentAmount * 0.10).toFixed(2));
+    return { ruleId: this.id, delta, reason: 'Gold member 10% discount' };
+  }
+}
+
+class PricingEngine {
+  constructor(private readonly rules: PricingRule[]) {}
+
+  public calculate(ctx: PricingContext): { finalAmount: number; breakdown: PriceAdjustment[] } {
+    const matched = this.rules
+      .filter((r) => r.matches(ctx))
+      .sort((a, b) => a.priority - b.priority);
+
+    let amount = ctx.baseAmount;
+    const breakdown: PriceAdjustment[] = [];
+    const grouped = new Map<string, PricingRule[]>();
+
+    for (const rule of matched) {
+      if (!rule.exclusiveGroup) {
+        const adj = rule.computeDelta(amount, ctx);
+        amount = Math.max(0, Number((amount + adj.delta).toFixed(2)));
+        breakdown.push(adj);
+      } else {
+        const list = grouped.get(rule.exclusiveGroup) || [];
+        list.push(rule);
+        grouped.set(rule.exclusiveGroup, list);
+      }
+    }
+
+    // Resolve each exclusive group by picking the lowest delta (best discount for user)
+    for (const groupRules of grouped.values()) {
+      let bestAdj: PriceAdjustment | null = null;
+      for (const r of groupRules) {
+        const adj = r.computeDelta(amount, ctx);
+        if (!bestAdj || adj.delta < bestAdj.delta) bestAdj = adj;
+      }
+      if (bestAdj) {
+        amount = Math.max(0, Number((amount + bestAdj.delta).toFixed(2)));
+        breakdown.push(bestAdj);
+      }
+    }
+
+    return { finalAmount: amount, breakdown };
+  }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why separate surge rules (priority 10) from discount rules (priority 20)?',
+                a: 'Percentage discounts depend on the running total. Explicit priority phases make it deterministic whether discounts apply before or after surge.'
+              },
+              {
+                q: 'How do you avoid floating-point rounding bugs in production pricing?',
+                a: 'Represent all currency values as integer minor units (e.g., cents/paise) or BigDecimal rather than IEEE-754 floating point.'
+              }
+            ]
+          },
+          {
+            id: 'l7-load-balancer',
+            title: 'Layer-7 Load Balancer & Router',
+            level: 'Advanced',
+            tags: ['Weighted Round Robin', 'Least Connections', 'Circuit Breaker', 'Health Checks'],
+            statement: 'Design a Layer-7 Load Balancer that routes incoming HTTP requests across backend service pools using pluggable routing strategies, active health checks, and per-backend circuit breakers.',
+            functionalReqs: [
+              'Register/deregister backend nodes dynamically with weights.',
+              'Support routing strategies: Weighted Round Robin, Least Connections, and Power-of-Two-Choices (P2C).',
+              'Automatically exclude unhealthy or circuit-open backends from selection.'
+            ],
+            nonFunctionalReqs: [
+              'Lock-free read path using immutable healthy-node snapshots (CopyOnWrite / AtomicReference).',
+              'Thread-safe active connection counters per backend.'
+            ],
+            coreIdea: 'Separate the RoutingStrategy from backend pool membership. Maintain an AtomicReference<List<BackendNode>> of currently healthy nodes updated only by background health checks or circuit-breaker trips, enabling zero-lock O(1) routing on the hot path.',
+            components: [
+              { name: 'BackendNode', role: 'Tracks host, weight, AtomicInteger activeConnections, and health/circuit state.' },
+              { name: 'RoutingStrategy', role: 'Selects one BackendNode from an immutable snapshot of healthy candidates.' },
+              { name: 'LoadBalancer', role: 'Manages pool registration, delegates selection, and wraps request execution with connection tracking.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.*;
+
+final class BackendNode {
+    final String id;
+    final int weight;
+    final AtomicInteger activeConnections = new AtomicInteger(0);
+    final AtomicBoolean healthy = new AtomicBoolean(true);
+
+    BackendNode(String id, int weight) {
+        this.id = id;
+        this.weight = weight;
+    }
+}
+
+interface RoutingStrategy {
+    BackendNode select(List<BackendNode> healthyNodes);
+}
+
+// Power of Two Choices: O(1) time, avoids thundering herd of full Least-Connections scan
+final class PowerOfTwoChoicesStrategy implements RoutingStrategy {
+    @Override
+    public BackendNode select(List<BackendNode> healthyNodes) {
+        int n = healthyNodes.size();
+        if (n == 0) throw new IllegalStateException("No healthy backends available");
+        if (n == 1) return healthyNodes.get(0);
+
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        int i = rnd.nextInt(n);
+        int j = rnd.nextInt(n - 1);
+        if (j >= i) j++;
+
+        BackendNode a = healthyNodes.get(i);
+        BackendNode b = healthyNodes.get(j);
+        return a.activeConnections.get() <= b.activeConnections.get() ? a : b;
+    }
+}
+
+public class L7LoadBalancer {
+    private final List<BackendNode> allNodes = new ArrayList<>();
+    private final AtomicReference<List<BackendNode>> healthySnapshot =
+        new AtomicReference<>(Collections.emptyList());
+    private volatile RoutingStrategy strategy;
+
+    public L7LoadBalancer(RoutingStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public synchronized void registerNode(BackendNode node) {
+        allNodes.add(node);
+        refreshHealthySnapshot();
+    }
+
+    public synchronized void markHealth(String nodeId, boolean isHealthy) {
+        for (BackendNode node : allNodes) {
+            if (node.id.equals(nodeId)) {
+                node.healthy.set(isHealthy);
+            }
+        }
+        refreshHealthySnapshot();
+    }
+
+    private void refreshHealthySnapshot() {
+        List<BackendNode> next = new ArrayList<>();
+        for (BackendNode node : allNodes) {
+            if (node.healthy.get()) next.add(node);
+        }
+        healthySnapshot.set(Collections.unmodifiableList(next));
+    }
+
+    public BackendNode route() {
+        BackendNode chosen = strategy.select(healthySnapshot.get());
+        chosen.activeConnections.incrementAndGet();
+        return chosen;
+    }
+
+    public void release(BackendNode node) {
+        node.activeConnections.decrementAndGet();
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'What is "Power of Two Choices" (P2C) and why is it preferred in high-throughput systems?',
+                a: 'Scanning all N nodes for Least Connections is O(N) and suffers from herd behavior under concurrent bursts. P2C randomly picks 2 healthy nodes and chooses the one with fewer active connections—O(1) time with near-optimal load distribution.'
+              },
+              {
+                q: 'How do you handle a panic scenario where ALL backends fail health checks?',
+                a: 'Implement a "panic threshold" (like Envoy): if healthy nodes drop below e.g. 20% of the pool, disregard health status and route across all nodes to avoid cascading overload on the last surviving server.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'concurrency-locking',
+        title: 'Concurrency & Resource Locking',
+        subtitle: 'Safety & Contention',
+        category: 'Concurrency',
+        coreIdea: 'Coordinates safe, high-throughput access to shared mutable resources under heavy contention. Production LLD focuses on minimizing critical section scope, preventing deadlocks via lock ordering, choosing between optimistic vs. pessimistic locking, and bounding memory/backpressure.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/></marker></defs><rect x="20" y="18" width="110" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/><text x="75" y="38" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Thread 1</text><rect x="20" y="70" width="110" height="32" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.3"/><text x="75" y="90" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Thread 2</text><line x1="130" y1="34" x2="215" y2="54" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr3)"/><line x1="130" y1="86" x2="215" y2="66" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr3)"/><rect x="220" y="32" width="175" height="56" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="307" y="55" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Striped / Ordered</text><text x="307" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Lock Manager</text><line x1="395" y1="60" x2="465" y2="60" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr3)"/><rect x="470" y="32" width="220" height="56" rx="10" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/><text x="580" y="55" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Shared State (TTL / CAS)</text><text x="580" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Short Critical Section</text></svg>',
+        whenToUse: [
+          'Inventory/seat reservations where double-booking is unacceptable.',
+          'High-throughput in-memory caches, rate limiters, and event brokers.',
+          'Multi-resource atomic operations (e.g., booking multiple seats or transferring between two accounts).'
+        ],
+        antiPatterns: [
+          'Coarse-grained global synchronized methods that serialize unrelated keys.',
+          'Acquiring multiple locks in arbitrary order (guaranteed deadlock under load).',
+          'Unbounded queues in producer-consumer pipelines leading to OutOfMemoryError.',
+          'Forgetting lock release in finally blocks on exceptions.'
+        ],
+        interviewSignals: [
+          'Canonical lock ordering (sorting resource IDs before locking) to eliminate deadlocks mathematically.',
+          'Lock striping / sharding (like ConcurrentHashMap) to reduce contention across hot keys.',
+          'TTL-based temporary holds with lazy expiration check + background reaper.',
+          'Explicit backpressure policies (block, drop-oldest, fail-fast) for bounded buffers.'
+        ],
+        problems: [
+          {
+            id: 'ticket-booking-engine',
+            title: 'Ticket Booking System / Seat Reservation Engine',
+            level: 'Advanced',
+            tags: ['TTL Holds', 'Deadlock-Free Locking', 'Optimistic vs Pessimistic'],
+            statement: 'Design a seat reservation engine for concerts/movies where users can hold multiple seats for a 5-minute checkout TTL, confirm booking after payment, or release seats automatically on timeout.',
+            functionalReqs: [
+              'Atomically hold a list of seats (all-or-nothing) for a given user with a TTL.',
+              'Confirm booking only if the user still owns an unexpired hold on all requested seats.',
+              'Automatically treat expired holds as available even before background cleanup runs.'
+            ],
+            nonFunctionalReqs: [
+              'Zero double-bookings under thousands of concurrent requests for the same show.',
+              'Deadlock-free when User A requests [S1, S2] and User B simultaneously requests [S2, S1].'
+            ],
+            coreIdea: 'Sort requested seat IDs canonically before acquiring per-seat ReentrantLocks to make deadlocks impossible. Check lazy TTL expiration (now > holdExpiresAt) inside the critical section so seats become available the exact millisecond a hold expires.',
+            components: [
+              { name: 'Seat', role: 'Holds status (AVAILABLE, HELD, BOOKED), heldByUser, holdExpiresAt, and its own ReentrantLock.' },
+              { name: 'SeatReservationService', role: 'Sorts seat IDs, acquires locks in order, validates availability/TTL, and releases locks in reverse order inside finally.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+enum SeatStatus { AVAILABLE, HELD, BOOKED }
+
+final class Seat {
+    final String seatId;
+    final ReentrantLock lock = new ReentrantLock();
+    SeatStatus status = SeatStatus.AVAILABLE;
+    String ownerUserId;
+    long holdExpiresAtMs;
+
+    Seat(String seatId) { this.seatId = seatId; }
+
+    boolean isEffectivelyAvailable(long nowMs) {
+        return status == SeatStatus.AVAILABLE
+            || (status == SeatStatus.HELD && nowMs > holdExpiresAtMs);
+    }
+}
+
+public class SeatReservationService {
+    private final Map<String, Seat> seats = new ConcurrentHashMap<>();
+
+    public void registerSeat(String seatId) {
+        seats.put(seatId, new Seat(seatId));
+    }
+
+    public boolean holdSeats(String userId, List<String> seatIds, long ttlMs) {
+        // Deduplicate & sort canonically to prevent AB-BA deadlocks
+        List<String> sortedIds = new ArrayList<>(new TreeSet<>(seatIds));
+        List<Seat> locked = new ArrayList<>(sortedIds.size());
+
+        try {
+            for (String id : sortedIds) {
+                Seat seat = seats.get(id);
+                if (seat == null) return false;
+                seat.lock.lock();
+                locked.add(seat);
+            }
+
+            long now = System.currentTimeMillis();
+            for (Seat s : locked) {
+                if (!s.isEffectivelyAvailable(now)) {
+                    return false; // All-or-nothing
+                }
+            }
+
+            for (Seat s : locked) {
+                s.status = SeatStatus.HELD;
+                s.ownerUserId = userId;
+                s.holdExpiresAtMs = now + ttlMs;
+            }
+            return true;
+        } finally {
+            for (int i = locked.size() - 1; i >= 0; i--) {
+                locked.get(i).lock.unlock();
+            }
+        }
+    }
+
+    public boolean confirmBooking(String userId, List<String> seatIds) {
+        List<String> sortedIds = new ArrayList<>(new TreeSet<>(seatIds));
+        List<Seat> locked = new ArrayList<>(sortedIds.size());
+        try {
+            for (String id : sortedIds) {
+                Seat seat = seats.get(id);
+                if (seat == null) return false;
+                seat.lock.lock();
+                locked.add(seat);
+            }
+            long now = System.currentTimeMillis();
+            for (Seat s : locked) {
+                if (s.status != SeatStatus.HELD
+                    || !userId.equals(s.ownerUserId)
+                    || now > s.holdExpiresAtMs) {
+                    return false;
+                }
+            }
+            for (Seat s : locked) {
+                s.status = SeatStatus.BOOKED;
+                s.holdExpiresAtMs = Long.MAX_VALUE;
+            }
+            return true;
+        } finally {
+            for (int i = locked.size() - 1; i >= 0; i--) {
+                locked.get(i).lock.unlock();
+            }
+        }
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'When would you switch from pessimistic per-seat locking to optimistic locking?',
+                a: 'Pessimistic locking excels for hot flash-sale concerts where contention is extreme and retries would thrash. Optimistic locking (version CAS in DB) works better when contention per seat is low.'
+              },
+              {
+                q: 'What if a payment succeeds 1 second after holdExpiresAtMs?',
+                a: 'confirmBooking returns false because the hold expired; the payment service catches this and triggers an automated compensating refund.'
+              }
+            ]
+          },
+          {
+            id: 'thread-safe-lru-ttl',
+            title: 'Thread-Safe LRU Cache with TTL',
+            level: 'Advanced',
+            tags: ['LRU', 'TTL', 'Lock Striping', 'O(1) Eviction'],
+            statement: 'Design a high-concurrency, bounded in-memory LRU Cache supporting per-key TTL expiration, O(1) get/put operations, and minimal lock contention across threads.',
+            functionalReqs: [
+              'Support get(key), put(key, value, ttlMs), and delete(key) in O(1) average time.',
+              'Evict the least recently used entry when capacity is reached.',
+              'Never return expired entries; reclaim expired memory proactively and lazily.'
+            ],
+            nonFunctionalReqs: [
+              'Scale linearly across CPU cores using lock striping (sharded segments).',
+              'Avoid global locks on read hits.'
+            ],
+            coreIdea: 'Partition the cache into N independent CacheSegments (power-of-two sharding via hash(key) & (N - 1)). Each segment owns a HashMap + Doubly Linked List guarded by its own ReentrantLock, combining O(1) LRU promotion with N-way concurrency.',
+            components: [
+              { name: 'Node<K, V>', role: 'Doubly-linked node storing key, value, and monotonic expiryNanos.' },
+              { name: 'CacheSegment<K, V>', role: 'Bounded LRU shard with HashMap, sentinel head/tail pointers, and per-shard ReentrantLock.' },
+              { name: 'ShardedLruCache<K, V>', role: 'Routes keys to segments via hash spreading and exposes uniform cache API.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
+
+public class ShardedLruCache<K, V> {
+    private static final class Node<K, V> {
+        final K key;
+        V value;
+        long expiryNanos;
+        Node<K, V> prev, next;
+
+        Node(K key, V value, long expiryNanos) {
+            this.key = key;
+            this.value = value;
+            this.expiryNanos = expiryNanos;
+        }
+    }
+
+    private static final class Segment<K, V> {
+        private final int capacity;
+        private final Map<K, Node<K, V>> map = new HashMap<>();
+        private final Node<K, V> head = new Node<>(null, null, 0);
+        private final Node<K, V> tail = new Node<>(null, null, 0);
+        private final ReentrantLock lock = new ReentrantLock();
+
+        Segment(int capacity) {
+            this.capacity = Math.max(1, capacity);
+            head.next = tail;
+            tail.prev = head;
+        }
+
+        V get(K key) {
+            lock.lock();
+            try {
+                Node<K, V> node = map.get(key);
+                if (node == null) return null;
+                if (System.nanoTime() > node.expiryNanos) {
+                    removeNode(node);
+                    map.remove(key);
+                    return null;
+                }
+                moveToFront(node);
+                return node.value;
+            } finally {
+                lock.unlock();
+            }
+        }
+
+        void put(K key, V value, long ttlMs) {
+            long expiry = System.nanoTime() + ttlMs * 1_000_000L;
+            lock.lock();
+            try {
+                Node<K, V> existing = map.get(key);
+                if (existing != null) {
+                    existing.value = value;
+                    existing.expiryNanos = expiry;
+                    moveToFront(existing);
+                    return;
+                }
+                if (map.size() >= capacity) {
+                    Node<K, V> lru = tail.prev;
+                    if (lru != head) {
+                        removeNode(lru);
+                        map.remove(lru.key);
+                    }
+                }
+                Node<K, V> fresh = new Node<>(key, value, expiry);
+                addToFront(fresh);
+                map.put(key, fresh);
+            } finally {
+                lock.unlock();
+            }
+        }
+
+        private void moveToFront(Node<K, V> n) {
+            removeNode(n);
+            addToFront(n);
+        }
+
+        private void addToFront(Node<K, V> n) {
+            n.next = head.next;
+            n.prev = head;
+            head.next.prev = n;
+            head.next = n;
+        }
+
+        private void removeNode(Node<K, V> n) {
+            n.prev.next = n.next;
+            n.next.prev = n.prev;
+        }
+    }
+
+    private final Segment<K, V>[] segments;
+    private final int mask;
+
+    @SuppressWarnings("unchecked")
+    public ShardedLruCache(int totalCapacity, int numShardsPowerOfTwo) {
+        this.segments = new Segment[numShardsPowerOfTwo];
+        this.mask = numShardsPowerOfTwo - 1;
+        int perShard = Math.max(1, totalCapacity / numShardsPowerOfTwo);
+        for (int i = 0; i < numShardsPowerOfTwo; i++) {
+            segments[i] = new Segment<>(perShard);
+        }
+    }
+
+    private Segment<K, V> segmentFor(K key) {
+        int h = key.hashCode();
+        h ^= (h >>> 16);
+        return segments[h & mask];
+    }
+
+    public V get(K key) { return segmentFor(key).get(key); }
+    public void put(K key, V value, long ttlMs) { segmentFor(key).put(key, value, ttlMs); }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why not use a ReadWriteLock on an LRU cache?',
+                a: 'In LRU, every get() mutates the doubly linked list to promote the accessed node to the head—so reads are actually writes! Lock striping (sharding) scales far better than ReadWriteLock.'
+              },
+              {
+                q: 'What is the trade-off of sharding for strict global LRU ordering?',
+                a: 'Sharding provides approximate global LRU (exact per-shard LRU) in exchange for N-times lower contention, which is the same pragmatic trade-off used by production caches like Caffeine/Guava.'
+              }
+            ]
+          },
+          {
+            id: 'in-memory-pubsub',
+            title: 'In-Memory Pub-Sub Event Bus',
+            level: 'Advanced',
+            tags: ['Pub-Sub', 'Offsets', 'Backpressure', 'Partitioning'],
+            statement: 'Design a Kafka-inspired in-memory Pub-Sub Event Bus supporting topics, multiple independent subscriber groups with offset tracking, replay from an earlier offset, and isolation from slow consumers.',
+            functionalReqs: [
+              'Create topics and publish immutable messages with monotonically increasing offsets.',
+              'Support multiple subscribers reading the same topic independently at their own pace.',
+              'Allow resetting a subscriber offset to replay historical messages.'
+            ],
+            nonFunctionalReqs: [
+              'A slow or failing subscriber must never block publishers or other subscribers.',
+              'Thread-safe concurrent publishes and offset commits.'
+            ],
+            coreIdea: 'Store topic messages in an append-only log (synchronized list or ring buffer) indexed by offset. Each SubscriberWorker runs on its own thread/executor maintaining an AtomicLong offset and waiting on a Condition/notification signal when caught up, ensuring complete isolation between consumers.',
+            components: [
+              { name: 'TopicLog', role: 'Append-only message store guarded by a ReentrantLock + Condition to wake idle subscribers.' },
+              { name: 'SubscriberWorker', role: 'Pulls messages sequentially from its own offset and invokes the user callback asynchronously.' },
+              { name: 'PubSubBroker', role: 'Manages topic registry, publisher routing, and subscriber lifecycle.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.*;
+import java.util.function.Consumer;
+
+final class EventMessage {
+    final long offset;
+    final String payload;
+    EventMessage(long offset, String payload) {
+        this.offset = offset;
+        this.payload = payload;
+    }
+}
+
+final class TopicLog {
+    private final List<EventMessage> log = new ArrayList<>();
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition newMessage = lock.newCondition();
+
+    public long append(String payload) {
+        lock.lock();
+        try {
+            long offset = log.size();
+            log.add(new EventMessage(offset, payload));
+            newMessage.signalAll();
+            return offset;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public EventMessage awaitMessage(long offset) throws InterruptedException {
+        lock.lock();
+        try {
+            while (offset >= log.size()) {
+                newMessage.await();
+            }
+            return log.get((int) offset);
+        } finally {
+            lock.unlock();
+        }
+    }
+}
+
+public class InMemoryPubSub {
+    private final ConcurrentHashMap<String, TopicLog> topics = new ConcurrentHashMap<>();
+    private final ExecutorService workers = Executors.newCachedThreadPool();
+
+    public void createTopic(String name) {
+        topics.putIfAbsent(name, new TopicLog());
+    }
+
+    public long publish(String topicName, String payload) {
+        TopicLog topic = topics.get(topicName);
+        if (topic == null) throw new IllegalArgumentException("Unknown topic: " + topicName);
+        return topic.append(payload);
+    }
+
+    public AtomicLong subscribe(String topicName, Consumer<EventMessage> handler) {
+        TopicLog topic = topics.get(topicName);
+        if (topic == null) throw new IllegalArgumentException("Unknown topic: " + topicName);
+        AtomicLong offset = new AtomicLong(0);
+
+        workers.submit(() -> {
+            while (!Thread.currentThread().isInterrupted()) {
+                try {
+                    long current = offset.get();
+                    EventMessage msg = topic.awaitMessage(current);
+                    handler.accept(msg);
+                    offset.compareAndSet(current, current + 1);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception ex) {
+                    // Dead-letter / retry policy hook so one bad message does not crash worker
+                }
+            }
+        });
+        return offset; // Caller can reset offset.set(0) for replay
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why use a pull-based offset log instead of pushing directly to listeners inside publish()?',
+                a: 'Direct push couples publisher latency to the slowest subscriber and breaks replayability. Offset-based pull isolates slow consumers and makes replay trivial.'
+              },
+              {
+                q: 'How do you bound memory in TopicLog?',
+                a: 'Use a retention window (ring buffer or segmented log) that evicts messages older than T or beyond maxCapacity, tracking baseOffset so subscribers detect lag overflow.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'chain-pipeline',
+        title: 'Chain of Responsibility & Pipeline',
+        subtitle: 'Composable Interceptors',
+        category: 'Behavioral',
+        coreIdea: 'Decouples the sender of a request from a dynamic sequence of processing stages (middleware/filters). Each handler inspects, enriches, or short-circuits the request before passing control to next(), enabling clean cross-cutting concerns like auth, rate limiting, tracing, and fraud scoring.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs><rect x="20" y="38" width="110" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="75" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Auth Filter</text><line x1="130" y1="60" x2="175" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="180" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="240" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Rate Limiter</text><line x1="300" y1="60" x2="345" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="350" y="38" width="125" height="44" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="412" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Telemetry</text><line x1="475" y1="60" x2="520" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="525" y="38" width="165" height="44" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/><text x="607" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Upstream Handler</text></svg>',
+        whenToUse: [
+          'HTTP API gateways, RPC interceptors, and servlet/Express-style middleware.',
+          'Multi-stage validation, enrichment, or fraud/risk scoring pipelines.',
+          'When both pre-processing (before downstream call) and post-processing (response logging/metrics) are needed.'
+        ],
+        antiPatterns: [
+          'Hardcoding handler order inside each handler (tight coupling).',
+          'Mutating shared handler instance fields across concurrent requests (handlers must be stateless!).',
+          'Swallowing exceptions silently mid-chain without recording which stage failed.'
+        ],
+        interviewSignals: [
+          'Onion model (pre-work -> await next() -> post-work) for latency timers and error boundaries.',
+          'Short-circuiting early (e.g., 401/429) without invoking downstream stages.',
+          'Typed RequestContext carrying correlation IDs, auth principals, and per-stage audit metadata.',
+          'Ordering cheap/fast filters (blocklist, rate limit) before expensive ones (ML scoring, DB lookups).'
+        ],
+        problems: [
+          {
+            id: 'api-gateway-pipeline',
+            title: 'API Gateway Request Pipeline',
+            level: 'Advanced',
+            tags: ['Middleware', 'Short-Circuiting', 'Telemetry', 'Onion Model'],
+            statement: 'Design an extensible API Gateway request pipeline supporting pluggable middleware for request tracing, JWT authentication, rate limiting, and upstream proxying with guaranteed post-processing metrics.',
+            functionalReqs: [
+              'Compose an ordered list of async middlewares wrapping a terminal route handler.',
+              'Allow any middleware to short-circuit and return an error response immediately.',
+              'Ensure telemetry middleware captures total latency and final status code even when downstream throws.'
+            ],
+            nonFunctionalReqs: [
+              'Middleware instances must be stateless and safe for concurrent requests.',
+              'Guard against buggy middleware calling next() multiple times.'
+            ],
+            coreIdea: 'Implement the Onion Pipeline pattern: compile the middleware array into an index-tracked dispatch(i) chain. Each middleware runs pre-processing, awaits next(), and runs post-processing inside try/finally so metrics and headers are always emitted.',
+            components: [
+              { name: 'GatewayContext', role: 'Per-request mutable envelope holding request, response, traceId, and authenticated principal.' },
+              { name: 'Middleware', role: 'Function signature (ctx, next) => Promise<void>.' },
+              { name: 'PipelineRunner', role: 'Compiles middlewares with a double-next() guard and executes the chain.' }
+            ],
+            language: 'TypeScript',
+            code: `interface GatewayRequest {
+  path: string;
+  headers: Record<string, string>;
+}
+
+interface GatewayResponse {
+  status: number;
+  body: string;
+  headers: Record<string, string>;
+}
+
+interface GatewayContext {
+  request: GatewayRequest;
+  response: GatewayResponse;
+  principal?: string;
+  traceId: string;
+}
+
+type NextFn = () => Promise<void>;
+type Middleware = (ctx: GatewayContext, next: NextFn) => Promise<void>;
+
+class GatewayPipeline {
+  private readonly middlewares: Middleware[] = [];
+
+  public use(mw: Middleware): this {
+    this.middlewares.push(mw);
+    return this;
+  }
+
+  public async execute(ctx: GatewayContext, terminal: (ctx: GatewayContext) => Promise<void>): Promise<void> {
+    let lastIndex = -1;
+
+    const dispatch = async (index: number): Promise<void> => {
+      if (index <= lastIndex) {
+        throw new Error('next() called multiple times in the same middleware');
+      }
+      lastIndex = index;
+
+      if (index === this.middlewares.length) {
+        await terminal(ctx);
+        return;
+      }
+      const mw = this.middlewares[index];
+      await mw(ctx, () => dispatch(index + 1));
+    };
+
+    await dispatch(0);
+  }
+}
+
+// Example Onion Telemetry Middleware (Pre + Post processing)
+const telemetryMiddleware: Middleware = async (ctx, next) => {
+  const start = Date.now();
+  try {
+    await next();
+  } catch (err) {
+    ctx.response = { status: 500, body: 'Internal Gateway Error', headers: {} };
+  } finally {
+    const durationMs = Date.now() - start;
+    ctx.response.headers['X-Trace-Id'] = ctx.traceId;
+    ctx.response.headers['X-Latency-Ms'] = String(durationMs);
+  }
+};
+
+// Example Short-Circuit Auth Middleware
+const authMiddleware: Middleware = async (ctx, next) => {
+  const token = ctx.request.headers['authorization'];
+  if (!token) {
+    ctx.response = { status: 401, body: 'Unauthorized', headers: {} };
+    return; // Short-circuit: do NOT call next()
+  }
+  ctx.principal = 'user-from-jwt';
+  await next();
+};`,
+            tradeoffs: [
+              {
+                q: 'Why guard against calling next() multiple times?',
+                a: 'A buggy middleware calling next() twice would execute downstream handlers and mutations (like charges or writes) twice. Tracking lastIndex catches this immediately.'
+              },
+              {
+                q: 'How do you support different pipelines per route (e.g., public /health vs. protected /orders)?',
+                a: 'Bind a pre-compiled GatewayPipeline instance to each route definition in the Router table rather than running conditional if(path) checks inside global middlewares.'
+              }
+            ]
+          },
+          {
+            id: 'fraud-detection-pipeline',
+            title: 'Real-Time Fraud Detection Pipeline',
+            level: 'Intermediate',
+            tags: ['Risk Scoring', 'Fast-Path', 'Audit Trail', 'Chain of Responsibility'],
+            statement: 'Design a real-time payment fraud detection pipeline that evaluates transactions across fast deterministic rules (blocklist, velocity) and slower statistical/ML checks, short-circuiting on high-confidence blocks while logging a full decision audit trail.',
+            functionalReqs: [
+              'Accumulate a numeric risk score across independent FraudCheck stages.',
+              'Short-circuit immediately if any check triggers a HARD_BLOCK or if cumulative score crosses blockThreshold.',
+              'Record every executed check and its score contribution for compliance audits.'
+            ],
+            nonFunctionalReqs: [
+              'Strict latency budget: execute cheap O(1) checks before expensive remote ML calls.',
+              'Fail-open vs. fail-closed configurable per check when a remote dependency times out.'
+            ],
+            coreIdea: 'Model each fraud check as a stateless FraudRule returning a RuleOutcome (scoreDelta, hardBlock, reason). A FraudPipeline iterates rules in cost-ascending order, accumulating into a FraudAssessment object and short-circuiting as soon as a hard block or threshold is breached.',
+            components: [
+              { name: 'TransactionContext', role: 'Immutable payment payload (amount, userId, ip, deviceId, merchant).' },
+              { name: 'FraudRule', role: 'Stateless evaluator returning score contribution and optional hard-block flag.' },
+              { name: 'FraudPipeline', role: 'Orchestrates rules, enforces threshold short-circuiting, and builds the final FraudDecision.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+
+enum DecisionAction { ALLOW, REVIEW, BLOCK }
+
+final class TransactionContext {
+    final String txId;
+    final String userId;
+    final long amountCents;
+    final String ipAddress;
+
+    TransactionContext(String txId, String userId, long amountCents, String ipAddress) {
+        this.txId = txId;
+        this.userId = userId;
+        this.amountCents = amountCents;
+        this.ipAddress = ipAddress;
+    }
+}
+
+final class RuleResult {
+    final String ruleName;
+    final int scoreDelta;
+    final boolean hardBlock;
+    final String reason;
+
+    RuleResult(String ruleName, int scoreDelta, boolean hardBlock, String reason) {
+        this.ruleName = ruleName;
+        this.scoreDelta = scoreDelta;
+        this.hardBlock = hardBlock;
+        this.reason = reason;
+    }
+}
+
+interface FraudRule {
+    RuleResult evaluate(TransactionContext ctx);
+}
+
+final class FraudDecision {
+    final DecisionAction action;
+    final int totalScore;
+    final List<RuleResult> auditTrail;
+
+    FraudDecision(DecisionAction action, int totalScore, List<RuleResult> auditTrail) {
+        this.action = action;
+        this.totalScore = totalScore;
+        this.auditTrail = auditTrail;
+    }
+}
+
+public class FraudDetectionPipeline {
+    private final List<FraudRule> orderedRules;
+    private final int reviewThreshold;
+    private final int blockThreshold;
+
+    public FraudDetectionPipeline(List<FraudRule> orderedRules, int reviewThreshold, int blockThreshold) {
+        this.orderedRules = List.copyOf(orderedRules);
+        this.reviewThreshold = reviewThreshold;
+        this.blockThreshold = blockThreshold;
+    }
+
+    public FraudDecision evaluate(TransactionContext ctx) {
+        int score = 0;
+        List<RuleResult> trail = new ArrayList<>();
+
+        for (FraudRule rule : orderedRules) {
+            RuleResult res = rule.evaluate(ctx);
+            trail.add(res);
+            score += res.scoreDelta;
+
+            if (res.hardBlock || score >= blockThreshold) {
+                return new FraudDecision(DecisionAction.BLOCK, score, trail);
+            }
+        }
+
+        DecisionAction action = (score >= reviewThreshold)
+            ? DecisionAction.REVIEW
+            : DecisionAction.ALLOW;
+        return new FraudDecision(action, score, trail);
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'What if you want to test a new ML fraud rule in production without blocking real users?',
+                a: 'Add a "SHADOW" mode flag on FraudRule: execute it asynchronously or log its RuleResult to the audit trail without adding its scoreDelta to the live blocking decision.'
+              },
+              {
+                q: 'Should independent slow checks run sequentially or in parallel?',
+                a: 'Run cheap local checks sequentially first (fast-path short-circuit); then fan out independent slow remote checks in parallel with a strict CompletableFuture timeout.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'composite-command-dag',
+        title: 'Composite, Command & DAG Graph',
+        subtitle: 'Hierarchies & Transactions',
+        category: 'Structural',
+        coreIdea: 'Combines Composite (uniform tree hierarchies), Command (encapsulated reversible mutations), and Directed Acyclic Graphs (dependency propagation). Essential for designing editors, spreadsheets, file systems, and build/query engines.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker></defs><rect x="25" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="85" y="57" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Command</text><text x="85" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Execute / Undo</text><line x1="145" y1="60" x2="215" y2="60" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><circle cx="255" cy="60" r="22" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="255" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">A1</text><line x1="277" y1="52" x2="355" y2="32" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><line x1="277" y1="68" x2="355" y2="88" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><circle cx="380" cy="30" r="20" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="380" y="34" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">B1</text><circle cx="380" cy="90" r="20" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="380" y="94" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">C1</text><line x1="400" y1="36" x2="478" y2="54" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><line x1="400" y1="84" x2="478" y2="66" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><circle cx="505" cy="60" r="22" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/><text x="505" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">D1</text><text x="615" y="55" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Topo-Sort</text><text x="615" y="71" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">No Glitch Eval</text></svg>',
+        whenToUse: [
+          'Tree-structured domains: file systems, UI component trees, org charts, nested permissions.',
+          'Applications requiring multi-level Undo/Redo or transactional macro operations.',
+          'Reactive dependency graphs: spreadsheets, build systems (Bazel), workflow DAGs.'
+        ],
+        antiPatterns: [
+          'Recomputing cells naively on DFS traversal without topological order (causes diamond glitches and exponential re-evaluation).',
+          'Allowing cyclic dependencies to cause StackOverflowError at runtime.',
+          'Storing full state snapshots on every Undo command instead of compact delta commands.'
+        ],
+        interviewSignals: [
+          'Cycle detection before committing a new formula edge to the DAG.',
+          'Topological sort (Kahn\'s algorithm) of the affected subgraph so each dependent node recalculates at most once.',
+          'Command pattern with bounded undo/redo stacks (clearing redo stack on new mutation).',
+          'Specification pattern combined with Composite for composable recursive search.'
+        ],
+        problems: [
+          {
+            id: 'reactive-spreadsheet',
+            title: 'Reactive Spreadsheet Engine',
+            level: 'Advanced',
+            tags: ['DAG', 'Cycle Detection', 'Topological Sort', 'Command Undo/Redo'],
+            statement: 'Design an in-memory Reactive Spreadsheet Engine supporting literal values, formulas referencing other cells (e.g., =A1+B1), automatic reactive recalculation, cycle rejection, and Undo/Redo.',
+            functionalReqs: [
+              'Set a cell to a literal number or formula expression referencing other cells.',
+              'Reject formulas that introduce circular dependencies (e.g., A1 -> B1 -> A1) without corrupting existing state.',
+              'Recalculate all downstream dependents in topological order when an upstream cell changes.',
+              'Support Undo and Redo of cell edits.'
+            ],
+            nonFunctionalReqs: [
+              'Avoid redundant recomputations in diamond graphs (A1 -> B1, C1 -> D1 evaluates D1 once).',
+              'O(V + E) propagation scoped only to the reachable downstream subgraph.'
+            ],
+            coreIdea: 'Maintain bidirectional DAG adjacency maps (dependencies: cell -> upstream refs, dependents: cell -> downstream cells). Before applying a formula edit, run DFS cycle detection; then update edges and recompute only the affected downstream subgraph in Kahn topological order. Wrap edits in SetCellCommand for O(1) Undo/Redo.',
+            components: [
+              { name: 'Cell', role: 'Stores rawInput, cached numeric value, and parsed upstream reference set.' },
+              { name: 'DependencyGraph', role: 'Tracks upstream/downstream edges, detects cycles, and computes topological order of affected nodes.' },
+              { name: 'CommandHistory', role: 'Maintains undoStack and redoStack of reversible SetCellCommand objects.' }
+            ],
+            language: 'TypeScript',
+            code: `interface Cell {
+  id: string;
+  rawInput: string;
+  value: number;
+  refs: Set<string>;
+}
+
+interface Command {
+  execute(): void;
+  undo(): void;
+}
+
+class SpreadsheetEngine {
+  private readonly cells = new Map<string, Cell>();
+  private readonly dependents = new Map<string, Set<string>>(); // upstream -> downstream
+  private readonly undoStack: Command[] = [];
+  private readonly redoStack: Command[] = [];
+
+  public setCell(cellId: string, rawInput: string): void {
+    const prevInput = this.cells.get(cellId)?.rawInput ?? '0';
+    const cmd: Command = {
+      execute: () => this.applyCellChange(cellId, rawInput),
+      undo: () => this.applyCellChange(cellId, prevInput),
+    };
+    cmd.execute();
+    this.undoStack.push(cmd);
+    this.redoStack.length = 0; // Clear redo branch on new edit
+  }
+
+  public undo(): void {
+    const cmd = this.undoStack.pop();
+    if (!cmd) return;
+    cmd.undo();
+    this.redoStack.push(cmd);
+  }
+
+  public redo(): void {
+    const cmd = this.redoStack.pop();
+    if (!cmd) return;
+    cmd.execute();
+    this.undoStack.push(cmd);
+  }
+
+  public getValue(cellId: string): number {
+    return this.cells.get(cellId)?.value ?? 0;
+  }
+
+  private applyCellChange(cellId: string, rawInput: string): void {
+    const newRefs = this.extractRefs(rawInput);
+
+    // 1. Cycle detection: if cellId can reach any of its newRefs downstream, cycle exists
+    if (newRefs.has(cellId) || this.createsCycle(cellId, newRefs)) {
+      throw new Error('Circular dependency detected for cell ' + cellId);
+    }
+
+    // 2. Detach old upstream edges
+    const existing = this.cells.get(cellId);
+    if (existing) {
+      for (const oldRef of existing.refs) {
+        this.dependents.get(oldRef)?.delete(cellId);
+      }
+    }
+
+    // 3. Attach new edges
+    const cell: Cell = { id: cellId, rawInput, value: 0, refs: newRefs };
+    this.cells.set(cellId, cell);
+    for (const ref of newRefs) {
+      if (!this.dependents.has(ref)) this.dependents.set(ref, new Set());
+      this.dependents.get(ref)!.add(cellId);
+    }
+
+    // 4. Recompute affected subgraph in topological order (no diamond glitches)
+    for (const id of this.topologicalSubgraph(cellId)) {
+      const target = this.cells.get(id);
+      if (target) target.value = this.evaluateFormula(target.rawInput);
+    }
+  }
+
+  private createsCycle(startId: string, newRefs: Set<string>): boolean {
+    const visited = new Set<string>();
+    const stack = [startId];
+    while (stack.length > 0) {
+      const curr = stack.pop()!;
+      for (const next of this.dependents.get(curr) ?? []) {
+        if (newRefs.has(next)) return true;
+        if (!visited.has(next)) {
+          visited.add(next);
+          stack.push(next);
+        }
+      }
+    }
+    return false;
+  }
+
+  private topologicalSubgraph(rootId: string): string[] {
+    // Collect reachable nodes
+    const reachable = new Set<string>([rootId]);
+    const queue = [rootId];
+    while (queue.length > 0) {
+      const curr = queue.shift()!;
+      for (const dep of this.dependents.get(curr) ?? []) {
+        if (!reachable.has(dep)) {
+          reachable.add(dep);
+          queue.push(dep);
+        }
+      }
+    }
+
+    // Compute in-degrees within subgraph
+    const inDegree = new Map<string, number>();
+    for (const id of reachable) inDegree.set(id, 0);
+    for (const id of reachable) {
+      for (const dep of this.dependents.get(id) ?? []) {
+        if (reachable.has(dep)) inDegree.set(dep, (inDegree.get(dep) ?? 0) + 1);
+      }
+    }
+
+    // Kahn's topological sort
+    const order: string[] = [];
+    const ready: string[] = [];
+    for (const [id, deg] of inDegree) if (deg === 0) ready.push(id);
+    while (ready.length > 0) {
+      const curr = ready.shift()!;
+      order.push(curr);
+      for (const dep of this.dependents.get(curr) ?? []) {
+        if (!reachable.has(dep)) continue;
+        const nextDeg = (inDegree.get(dep) ?? 1) - 1;
+        inDegree.set(dep, nextDeg);
+        if (nextDeg === 0) ready.push(dep);
+      }
+    }
+    return order;
+  }
+
+  private extractRefs(raw: string): Set<string> {
+    if (!raw.startsWith('=')) return new Set();
+    const matches = raw.match(/[A-Z]+[0-9]+/g) || [];
+    return new Set(matches);
+  }
+
+  private evaluateFormula(raw: string): number {
+    if (!raw.startsWith('=')) return Number(raw) || 0;
+    // Simple sum/addition evaluator for tokens like =A1+B1+10
+    return raw.slice(1).split('+').reduce((sum, token) => {
+      const t = token.trim();
+      return sum + (/^[A-Z]+[0-9]+$/.test(t) ? this.getValue(t) : (Number(t) || 0));
+    }, 0);
+  }
+}`,
+            tradeoffs: [
+              {
+                q: 'Push (eager) vs. Pull (lazy dirty-flag) recalculation—when should you choose each?',
+                a: 'Push is great for small/medium visible sheets with instant UI updates. Pull (marking downstream cells dirty and recomputing only on getValue) scales far better when bulk-loading 100k rows before reading.'
+              },
+              {
+                q: 'How would you support range formulas like =SUM(A1:A10000) without creating 10k individual graph edges?',
+                a: 'Store range subscriptions in a 2D spatial index (e.g., Interval Tree or R-Tree) alongside cell-level edges so a single range formula creates O(1) index entries.'
+              }
+            ]
+          },
+          {
+            id: 'in-memory-filesystem',
+            title: 'In-Memory File System with ACLs & Search',
+            level: 'Intermediate',
+            tags: ['Composite Pattern', 'Specification Pattern', 'ReadWriteLock', 'ACLs'],
+            statement: 'Design an in-memory hierarchical File System supporting directories, files, UNIX/ACL permissions, and composable recursive search filters (by name, extension, min size, or boolean AND/OR combinations).',
+            functionalReqs: [
+              'Support mkdir(path), writeFile(path, content), readFile(path), and ls(path).',
+              'Enforce READ/WRITE permissions per user on nodes.',
+              'Support composable search predicates (e.g., extension == ".log" AND size > 10KB).'
+            ],
+            nonFunctionalReqs: [
+              'Concurrent reads must not block each other (ReadWriteLock).',
+              'Clean Composite abstraction so search/size traversal treats Files and Directories uniformly.'
+            ],
+            coreIdea: 'Use the Composite Pattern (FSNode base with FileNode leaf and DirectoryNode composite) paired with the Specification Pattern (SearchFilter with .and(), .or(), .not() combinators) for extensible recursive search without polluting node classes.',
+            components: [
+              { name: 'FSNode', role: 'Abstract base storing name, ACL permissions, and size() contract.' },
+              { name: 'DirectoryNode / FileNode', role: 'Composite container with TreeMap<String, FSNode> children and leaf storing byte content.' },
+              { name: 'SearchFilter (Specification)', role: 'Functional interface with default and()/or() combinators for recursive filtering.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.locks.*;
+
+enum Permission { READ, WRITE }
+
+abstract class FSNode {
+    final String name;
+    final Map<String, Set<Permission>> acl = new HashMap<>();
+
+    FSNode(String name) { this.name = name; }
+
+    public void grant(String user, Permission perm) {
+        acl.computeIfAbsent(user, k -> EnumSet.noneOf(Permission.class)).add(perm);
+    }
+
+    public boolean canAccess(String user, Permission perm) {
+        return acl.isEmpty() || acl.getOrDefault(user, Collections.emptySet()).contains(perm);
+    }
+
+    abstract long getSize();
+    abstract boolean isDirectory();
+}
+
+final class FileNode extends FSNode {
+    private String content = "";
+    FileNode(String name) { super(name); }
+    void setContent(String content) { this.content = content; }
+    String getContent() { return content; }
+    @Override long getSize() { return content.length(); }
+    @Override boolean isDirectory() { return false; }
+}
+
+final class DirectoryNode extends FSNode {
+    final TreeMap<String, FSNode> children = new TreeMap<>();
+    DirectoryNode(String name) { super(name); }
+    @Override long getSize() {
+        long total = 0;
+        for (FSNode child : children.values()) total += child.getSize();
+        return total;
+    }
+    @Override boolean isDirectory() { return true; }
+}
+
+@FunctionalInterface
+interface SearchFilter {
+    boolean matches(FSNode node);
+    default SearchFilter and(SearchFilter other) { return n -> this.matches(n) && other.matches(n); }
+    default SearchFilter or(SearchFilter other) { return n -> this.matches(n) || other.matches(n); }
+}
+
+public class InMemoryFileSystem {
+    private final DirectoryNode root = new DirectoryNode("/");
+    private final ReentrantReadWriteLock rwLock = new ReentrantReadWriteLock();
+
+    public void writeFile(String path, String content, String user) {
+        rwLock.writeLock().lock();
+        try {
+            String[] parts = splitPath(path);
+            DirectoryNode dir = traverseOrCreateDirs(parts, parts.length - 1, user);
+            if (!dir.canAccess(user, Permission.WRITE)) throw new SecurityException("Write denied");
+            String fileName = parts[parts.length - 1];
+            FileNode file = (FileNode) dir.children.computeIfAbsent(fileName, FileNode::new);
+            file.setContent(content);
+        } finally {
+            rwLock.writeLock().unlock();
+        }
+    }
+
+    public List<String> search(String startPath, SearchFilter filter, String user) {
+        rwLock.readLock().lock();
+        try {
+            FSNode start = resolve(startPath);
+            List<String> results = new ArrayList<>();
+            dfsSearch(start, startPath.equals("/") ? "" : startPath, filter, user, results);
+            return results;
+        } finally {
+            rwLock.readLock().unlock();
+        }
+    }
+
+    private void dfsSearch(FSNode node, String path, SearchFilter filter, String user, List<String> out) {
+        if (!node.canAccess(user, Permission.READ)) return;
+        if (!node.isDirectory() && filter.matches(node)) out.add(path);
+        if (node.isDirectory()) {
+            for (FSNode child : ((DirectoryNode) node).children.values()) {
+                dfsSearch(child, path + "/" + child.name, filter, user, out);
+            }
+        }
+    }
+
+    private DirectoryNode traverseOrCreateDirs(String[] parts, int depth, String user) {
+        DirectoryNode curr = root;
+        for (int i = 0; i < depth; i++) {
+            FSNode next = curr.children.computeIfAbsent(parts[i], DirectoryNode::new);
+            if (!next.isDirectory()) throw new IllegalStateException("Not a directory: " + parts[i]);
+            curr = (DirectoryNode) next;
+        }
+        return curr;
+    }
+
+    private FSNode resolve(String path) {
+        if (path.equals("/")) return root;
+        FSNode curr = root;
+        for (String p : splitPath(path)) {
+            if (!curr.isDirectory()) throw new IllegalArgumentException("Invalid path: " + path);
+            curr = ((DirectoryNode) curr).children.get(p);
+            if (curr == null) throw new IllegalArgumentException("Not found: " + path);
+        }
+        return curr;
+    }
+
+    private String[] splitPath(String path) {
+        return Arrays.stream(path.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'How do you improve concurrency beyond a single root ReadWriteLock?',
+                a: 'Use lock coupling (hand-over-hand locking) per directory node: acquire read locks down the path and only take a write lock on the parent directory being modified.'
+              },
+              {
+                q: 'How would you support symbolic links without causing infinite loops in search()?',
+                a: 'Add a SymlinkNode storing a target path and pass a Set<FSNode> visited set during DFS traversal to break cycles.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'object-pool',
+        title: 'Object Pool & Resource Lifecycle',
+        subtitle: 'Bounded Reuse & Safety',
+        category: 'Creational',
+        coreIdea: 'Manages a bounded pool of expensive, stateful resources (DB connections, gRPC channels, GPU contexts) across concurrent threads. Production pools enforce strict upper bounds, bounded wait timeouts, health validation on borrow/return, and leak detection.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/></marker></defs><rect x="20" y="38" width="125" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="82" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Caller Thread</text><line x1="145" y1="50" x2="225" y2="50" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr6)"/><text x="185" y="42" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">borrow(t)</text><line x1="225" y1="72" x2="145" y2="72" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr6)"/><text x="185" y="88" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">return()</text><rect x="230" y="26" width="220" height="68" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="340" y="52" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Bounded Pool (Idle Queue)</text><text x="340" y="70" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Condition Wait + MaxSize</text><line x1="450" y1="60" x2="520" y2="60" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr6)"/><rect x="525" y="26" width="170" height="68" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/><text x="610" y="52" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Validator &amp; Factory</text><text x="610" y="70" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Evict Broken / Leaks</text></svg>',
+        whenToUse: [
+          'Database connection pools (HikariCP), socket pools, and thread/worker pools.',
+          'Resources with high creation latency (TCP/TLS handshakes, auth) and strict server-side concurrency caps.'
+        ],
+        antiPatterns: [
+          'Creating new connections while holding the pool lock (blocks all other borrowers during slow TCP handshakes).',
+          'Returning broken or uncommitted-transaction connections back to the idle queue without validation.',
+          'Allowing callers to double-return a connection, corrupting pool counts and handing the same connection to two threads.'
+        ],
+        interviewSignals: [
+          'Reserve capacity slot under lock, then open the physical connection OUTSIDE the lock (decrementing on failure).',
+          'Proxy/Wrapper around raw connections so close() returns to pool and prevents use-after-return.',
+          'Exact deadline tracking (System.nanoTime() + timeout) inside Condition.awaitNanos() to handle spurious wakeups.',
+          'Health check validation and leak detection stack-trace capture.'
+        ],
+        problems: [
+          {
+            id: 'db-connection-pool',
+            title: 'Database Connection Pool Manager',
+            level: 'Advanced',
+            tags: ['Bounded Pool', 'Wait Timeout', 'Health Validation', 'Leak Detection'],
+            statement: 'Design a production-grade bounded Database Connection Pool (like HikariCP) supporting maxPoolSize, borrow timeouts, connection health validation, safe return via AutoCloseable wrapper, and graceful shutdown.',
+            functionalReqs: [
+              'borrow(timeoutMs) returns a healthy pooled connection or throws TimeoutException if pool is exhausted.',
+              'Lazily create connections up to maxPoolSize without blocking other threads during connection creation.',
+              'Validate connections on borrow/return and replace broken ones cleanly.',
+              'Prevent double-return and use-after-close via a PooledConnection proxy.'
+            ],
+            nonFunctionalReqs: [
+              'Zero physical I/O inside the pool lock.',
+              'Graceful shutdown waits for or closes all idle connections and rejects new borrows.'
+            ],
+            coreIdea: 'Protect idle queue and totalCreated counter with a single ReentrantLock + Condition. When creating a new connection, increment totalCreated under the lock, release the lock, create the physical connection, and decrement + signal if creation fails. Wrap every borrowed resource in an AutoCloseable proxy with an AtomicBoolean returned flag.',
+            components: [
+              { name: 'ConnectionFactory', role: 'Creates physical DB connections and runs lightweight isValid() health checks.' },
+              { name: 'PooledConnection', role: 'AutoCloseable proxy ensuring idempotent release back to pool and blocking use-after-close.' },
+              { name: 'ConnectionPool', role: 'Bounded pool coordinating idle Deque, capacity reservation, and Condition wait timeouts.' }
+            ],
+            language: 'Java',
+            code: `import java.util.*;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.*;
+
+interface RawConnection {
+    boolean isValid();
+    void closePhysical();
+    void execute(String sql);
+}
+
+interface ConnectionFactory {
+    RawConnection create();
+}
+
+public class ConnectionPool {
+    private final int maxSize;
+    private final ConnectionFactory factory;
+    private final Deque<RawConnection> idle = new ArrayDeque<>();
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition available = lock.newCondition();
+    private int totalCreated = 0;
+    private boolean shutdown = false;
+
+    public ConnectionPool(int maxSize, ConnectionFactory factory) {
+        this.maxSize = maxSize;
+        this.factory = factory;
+    }
+
+    public PooledConnection borrow(long timeoutMs) throws InterruptedException, TimeoutException {
+        long deadlineNanos = System.nanoTime() + timeoutMs * 1_000_000L;
+
+        while (true) {
+            RawConnection candidate = null;
+            boolean shouldCreate = false;
+
+            lock.lock();
+            try {
+                if (shutdown) throw new IllegalStateException("Pool is shut down");
+
+                while (idle.isEmpty() && totalCreated >= maxSize) {
+                    long remaining = deadlineNanos - System.nanoTime();
+                    if (remaining <= 0) {
+                        throw new TimeoutException("Timed out waiting for DB connection");
+                    }
+                    available.awaitNanos(remaining);
+                    if (shutdown) throw new IllegalStateException("Pool is shut down");
+                }
+
+                if (!idle.isEmpty()) {
+                    candidate = idle.pollFirst(); // LIFO keeps hot connections warm
+                } else if (totalCreated < maxSize) {
+                    totalCreated++; // Reserve slot BEFORE releasing lock
+                    shouldCreate = true;
+                }
+            } finally {
+                lock.unlock();
+            }
+
+            if (shouldCreate) {
+                try {
+                    return new PooledConnection(factory.create(), this);
+                } catch (RuntimeException ex) {
+                    releaseBrokenSlot();
+                    throw ex;
+                }
+            }
+
+            // Validate outside lock to avoid stalling pool
+            if (candidate != null && candidate.isValid()) {
+                return new PooledConnection(candidate, this);
+            } else if (candidate != null) {
+                candidate.closePhysical();
+                releaseBrokenSlot();
+            }
+        }
+    }
+
+    void returnConnection(RawConnection conn) {
+        if (!conn.isValid()) {
+            conn.closePhysical();
+            releaseBrokenSlot();
+            return;
+        }
+        lock.lock();
+        try {
+            if (shutdown) {
+                conn.closePhysical();
+                totalCreated--;
+            } else {
+                idle.addFirst(conn);
+                available.signal();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void releaseBrokenSlot() {
+        lock.lock();
+        try {
+            totalCreated--;
+            available.signal();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void shutdown() {
+        lock.lock();
+        try {
+            shutdown = true;
+            while (!idle.isEmpty()) {
+                idle.poll().closePhysical();
+                totalCreated--;
+            }
+            available.signalAll();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public static final class PooledConnection implements AutoCloseable {
+        private final RawConnection delegate;
+        private final ConnectionPool pool;
+        private final AtomicBoolean closed = new AtomicBoolean(false);
+
+        PooledConnection(RawConnection delegate, ConnectionPool pool) {
+            this.delegate = delegate;
+            this.pool = pool;
+        }
+
+        public void execute(String sql) {
+            if (closed.get()) throw new IllegalStateException("Connection already returned");
+            delegate.execute(sql);
+        }
+
+        @Override
+        public void close() {
+            // Idempotent return prevents double-return corruption
+            if (closed.compareAndSet(false, true)) {
+                pool.returnConnection(delegate);
+            }
+        }
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why poll LIFO (pollFirst / addFirst) instead of FIFO for idle connections?',
+                a: 'LIFO reuses the most recently active connections (keeping OS sockets and DB caches warm) while allowing truly unused connections at the tail to age out and be evicted cleanly.'
+              },
+              {
+                q: 'How would you detect a connection leak where a caller forgets to call close()?',
+                a: 'Record borrowTimestamp and caller stack trace on borrow, and run a lightweight watchdog timer that logs a leak warning (or forcefully reclaims the slot) if a connection is held beyond leakDetectionThresholdMs.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      REVISED: 'lld_hub_revised_v1',
+      NOTES: 'lld_hub_notes_v1',
+      THEME: 'lld_hub_theme_v1'
+    };
+
+    function loadJsonSet(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function loadJsonMap(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    const state = {
+      selectedPatternId: LLD_DATA[0].id,
+      selectedProblemId: null,
+      searchQuery: '',
+      revisedSet: loadJsonSet(STORAGE_KEYS.REVISED),
+      notesMap: loadJsonMap(STORAGE_KEYS.NOTES)
+    };
+
+    const TOTAL_PROBLEMS = LLD_DATA.reduce((sum, p) => sum + p.problems.length, 0);
+
+    // =========================================================================
+    // 3. THEME & UI HELPERS
+    // =========================================================================
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (saved === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      } catch (e) {}
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-16', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-16', 'opacity-0');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 4. INTERACTIONS
+    // =========================================================================
+    function selectPattern(patternId) {
+      state.selectedPatternId = patternId;
+      state.selectedProblemId = null;
+      state.searchQuery = '';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      toggleSidebar(false);
+      renderAll();
+      document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectProblem(patternId, problemId) {
+      state.selectedPatternId = patternId;
+      state.selectedProblemId = problemId;
+      state.searchQuery = '';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      toggleSidebar(false);
+      renderAll();
+      document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openRandomProblem() {
+      const all = [];
+      for (const pat of LLD_DATA) {
+        for (const prob of pat.problems) {
+          all.push({ patId: pat.id, probId: prob.id });
+        }
+      }
+      const unrevised = all.filter(item => !state.revisedSet.has(item.probId));
+      const pool = unrevised.length > 0 ? unrevised : all;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      selectProblem(pick.patId, pick.probId);
+      showToast(unrevised.length > 0 ? 'Loaded an unrevised random problem' : 'Loaded a random problem');
+    }
+
+    function toggleRevised(problemId, event) {
+      if (event) event.stopPropagation();
+      if (state.revisedSet.has(problemId)) {
+        state.revisedSet.delete(problemId);
+        showToast('Removed from revised');
+      } else {
+        state.revisedSet.add(problemId);
+        showToast('Marked as revised!');
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.REVISED, JSON.stringify(Array.from(state.revisedSet)));
+      } catch (e) {}
+      renderAll();
+    }
+
+    let noteTimer = null;
+    function saveNote(problemId, value) {
+      state.notesMap[problemId] = value;
+      try {
+        localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notesMap));
+      } catch (e) {}
+      const status = document.getElementById('note-save-status');
+      if (status) {
+        status.classList.remove('opacity-0');
+        if (noteTimer) clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => status.classList.add('opacity-0'), 1400);
+      }
+    }
+
+    function copyCode(problemId) {
+      let targetCode = '';
+      for (const pat of LLD_DATA) {
+        const found = pat.problems.find(p => p.id === problemId);
+        if (found) {
+          targetCode = found.code;
+          break;
+        }
+      }
+      if (!targetCode) return;
+
+      const ta = document.createElement('textarea');
+      ta.value = targetCode;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code copied to clipboard');
+      } catch (e) {
+        showToast('Unable to copy automatically');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function toggleAccordion(idx) {
+      const body = document.getElementById('acc-body-' + idx);
+      const icon = document.getElementById('acc-icon-' + idx);
+      if (!body || !icon) return;
+      body.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function handleSearch(value) {
+      state.searchQuery = value.trim();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (state.searchQuery.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderMainContent();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      handleSearch('');
+    }
+
+    // =========================================================================
+    // 5. RENDERING
+    // =========================================================================
+    function renderProgress() {
+      const count = state.revisedSet.size;
+      const pct = Math.round((count / TOTAL_PROBLEMS) * 100);
+      document.getElementById('global-progress-text').textContent = count + ' / ' + TOTAL_PROBLEMS;
+      document.getElementById('global-progress-bar').style.width = pct + '%';
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = LLD_DATA.map((pat) => {
+        const isActivePattern = pat.id === state.selectedPatternId && !state.searchQuery;
+        const revisedInPattern = pat.problems.filter(p => state.revisedSet.has(p.id)).length;
+        const allDone = revisedInPattern === pat.problems.length;
+
+        return `
+          <div class="rounded-xl transition-colors ${isActivePattern ? 'bg-sky-500/10 dark:bg-sky-500/10 border border-sky-500/30' : 'border border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/50'}">
+            <button onclick="selectPattern('${pat.id}')" class="w-full text-left px-3 py-2.5 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate ${isActivePattern ? 'text-sky-700 dark:text-sky-300' : 'text-slate-800 dark:text-slate-200'}">${pat.title}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${pat.subtitle}</div>
+              </div>
+              <span class="shrink-0 px-1.5 py-0.5 rounded-md font-mono text-[10px] font-semibold ${allDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}">
+                ${revisedInPattern}/${pat.problems.length}
+              </span>
+            </button>
+            ${isActivePattern ? `
+              <div class="px-2 pb-2 space-y-0.5">
+                ${pat.problems.map((prob) => {
+                  const isProbActive = state.selectedProblemId === prob.id;
+                  const isRev = state.revisedSet.has(prob.id);
+                  return `
+                    <button onclick="selectProblem('${pat.id}', '${prob.id}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] flex items-center justify-between gap-2 transition-colors ${isProbActive ? 'bg-sky-500 text-white font-semibold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80'}">
+                      <span class="truncate">${prob.title}</span>
+                      ${isRev ? `<svg class="w-3.5 h-3.5 shrink-0 ${isProbActive ? 'text-white' : 'text-emerald-500'}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMainContent() {
+      const main = document.getElementById('main-content');
+      const mobileTitle = document.getElementById('mobile-header-title');
+
+      if (state.searchQuery) {
+        mobileTitle.textContent = 'Search Results';
+        main.innerHTML = renderSearchResults(state.searchQuery);
+        return;
+      }
+
+      const pat = LLD_DATA.find(p => p.id === state.selectedPatternId) || LLD_DATA[0];
+      if (state.selectedProblemId) {
+        const prob = pat.problems.find(pr => pr.id === state.selectedProblemId);
+        if (prob) {
+          mobileTitle.textContent = prob.title;
+          main.innerHTML = renderProblemDetail(pat, prob);
+          return;
+        }
+      }
+
+      mobileTitle.textContent = pat.title;
+      main.innerHTML = renderPatternOverview(pat);
+    }
+
+    function renderSearchResults(query) {
+      const q = query.toLowerCase();
+      const matchedPatterns = LLD_DATA.filter(pat =>
+        pat.title.toLowerCase().includes(q) ||
+        pat.subtitle.toLowerCase().includes(q) ||
+        pat.coreIdea.toLowerCase().includes(q)
+      );
+
+      const matchedProblems = [];
+      for (const pat of LLD_DATA) {
+        for (const prob of pat.problems) {
+          const hit =
+            prob.title.toLowerCase().includes(q) ||
+            prob.statement.toLowerCase().includes(q) ||
+            prob.coreIdea.toLowerCase().includes(q) ||
+            prob.tags.some(t => t.toLowerCase().includes(q));
+          if (hit) matchedProblems.push({ pat, prob });
+        }
+      }
+
+      if (matchedPatterns.length === 0 && matchedProblems.length === 0) {
+        return `
+          <div class="max-w-3xl mx-auto py-16 text-center animate-fade-in">
+            <p class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">No matches for "${escapeHtml(query)}"</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Try searching for "LRU", "DAG", "Rate Limiter", "Outbox", or "Locking".</p>
+            <button onclick="clearSearch()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white hover:bg-sky-600 transition-colors">Clear Search</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Search Results for "${escapeHtml(query)}"</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${matchedPatterns.length} patterns • ${matchedProblems.length} problems</p>
+            </div>
+            <button onclick="clearSearch()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700">Clear</button>
+          </div>
+
+          ${matchedPatterns.length > 0 ? `
+            <section class="space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Matching Patterns</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${matchedPatterns.map(pat => `
+                  <div onclick="selectPattern('${pat.id}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white">${pat.title}</span>
+                      <span class="text-[11px] font-mono text-sky-600 dark:text-sky-400">${pat.category}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">${pat.coreIdea}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${matchedProblems.length > 0 ? `
+            <section class="space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Matching Problems</h3>
+              <div class="grid grid-cols-1 gap-3">
+                ${matchedProblems.map(({ pat, prob }) => `
+                  <div onclick="selectProblem('${pat.id}', '${prob.id}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                      <span class="text-sm font-bold text-slate-900 dark:text-white">${prob.title}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-300">${pat.title}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-2">${prob.statement}</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${prob.tags.map(t => `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">${t}</span>`).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPatternOverview(pat) {
+      return `
+        <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
+          <!-- Pattern Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/20">${pat.category} Pattern</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">${pat.subtitle}</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">${pat.title}</h2>
+            </div>
+            <div class="text-xs font-mono text-slate-500 dark:text-slate-400">
+              ${pat.problems.filter(p => state.revisedSet.has(p.id)).length} of ${pat.problems.length} problems revised
+            </div>
+          </div>
+
+          <!-- Core Idea Card -->
+          <section class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-sky-500/10 via-indigo-500/5 to-transparent border border-sky-500/25 dark:border-sky-500/20">
+            <div class="flex items-center gap-2 text-sky-700 dark:text-sky-400 font-bold text-sm mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2zM9 21h6"/></svg>
+              Core Idea
+            </div>
+            <p class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${pat.coreIdea}</p>
+          </section>
+
+          <!-- Visual Architecture Diagram -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Architecture &amp; Flow</h3>
+            <div class="rounded-xl bg-slate-950 p-3 overflow-x-auto border border-slate-800">
+              ${pat.diagram}
+            </div>
+          </section>
+
+          <!-- When to Use & Anti-Patterns -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mb-3 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                When to Use
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                ${pat.whenToUse.map(item => `<li class="flex items-start gap-2"><span class="text-emerald-500 mt-1">•</span><span>${item}</span></li>`).join('')}
+              </ul>
+            </section>
+            <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400 mb-3 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                Common Anti-Patterns
+              </h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                ${pat.antiPatterns.map(item => `<li class="flex items-start gap-2"><span class="text-rose-500 mt-1">•</span><span>${item}</span></li>`).join('')}
+              </ul>
+            </section>
+          </div>
+
+          <!-- Key Interview Signals -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              Key Interview Signals
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${pat.interviewSignals.map(sig => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-[13px] text-slate-700 dark:text-slate-300">
+                  ${sig}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Problems List -->
+          <section class="pt-2">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Practice Problems (${pat.problems.length})</h3>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Click any problem to view solution &amp; trade-offs</span>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+              ${pat.problems.map((prob, idx) => {
+                const isRev = state.revisedSet.has(prob.id);
+                return `
+                  <div onclick="selectProblem('${pat.id}', '${prob.id}')" class="group cursor-pointer p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 dark:hover:border-sky-400/50 shadow-sm hover:shadow-md transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">0${idx + 1}</span>
+                        <h4 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">${prob.title}</h4>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">${prob.level}</span>
+                        <button onclick="toggleRevised('${prob.id}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 border transition-colors ${isRev ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'}">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                          ${isRev ? 'Revised' : 'Mark Revised'}
+                        </button>
+                      </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mb-3">${prob.statement}</p>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${prob.tags.map(tag => `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800">${tag}</span>`).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderProblemDetail(pat, prob) {
+      const isRev = state.revisedSet.has(prob.id);
+      const savedNote = state.notesMap[prob.id] || '';
+
+      return `
+        <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
+          <!-- Top Navigation & Sibling Switcher -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="selectPattern('${pat.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
+              Back to ${pat.title}
+            </button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${pat.problems.map((p, i) => `
+                <button onclick="selectProblem('${pat.id}', '${p.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${p.id === prob.id ? 'bg-sky-500 text-white font-semibold shadow-sm' : 'bg-white dark:bg-[#1e293b] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-sky-500/40'}">
+                  P${i + 1}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Problem Header -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">${prob.level}</span>
+                ${prob.tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${t}</span>`).join('')}
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">${prob.title}</h2>
+            </div>
+            <button onclick="toggleRevised('${prob.id}')" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border transition-all active:scale-[0.98] ${isRev ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 shadow-sm' : 'bg-white dark:bg-[#1e293b] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+              ${isRev ? 'Marked as Revised' : 'Mark as Revised'}
+            </button>
+          </div>
+
+          <!-- Problem Statement & Requirements -->
+          <section class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Problem Statement</h3>
+              <p class="text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">${prob.statement}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div>
+                <h4 class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider mb-2">Functional Requirements</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  ${prob.functionalReqs.map(r => `<li class="flex items-start gap-2"><span class="text-sky-500 mt-0.5">▸</span><span>${r}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2">Non-Functional &amp; Concurrency</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  ${prob.nonFunctionalReqs.map(r => `<li class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">▸</span><span>${r}</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Core Idea Behind the Solution -->
+          <section class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-sky-500/10 to-transparent border border-indigo-500/30">
+            <div class="flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-bold text-sm mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Core Idea Behind the Solution
+            </div>
+            <p class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">${prob.coreIdea}</p>
+          </section>
+
+          <!-- Key Components / Interfaces -->
+          <section>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Key Components &amp; Interfaces</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${prob.components.map(c => `
+                <div class="p-4 rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+                  <div class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400 mb-1">${c.name}</div>
+                  <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">${c.role}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Solution Code Block -->
+          <section class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0b1120] shadow-lg">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                <span class="ml-2 text-xs font-mono font-semibold text-slate-300">${prob.language} — Production LLD Implementation</span>
+              </div>
+              <button onclick="copyCode('${prob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1.5 transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy Code
+              </button>
+            </div>
+            <pre class="code-scroll p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-slate-200"><code>${escapeHtml(prob.code)}</code></pre>
+          </section>
+
+          <!-- Key Trade-offs & Follow-ups -->
+          <section>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Key Trade-offs &amp; Follow-up Questions</h3>
+            <div class="space-y-2.5">
+              ${prob.tradeoffs.map((t, idx) => `
+                <div class="rounded-xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <button onclick="toggleAccordion(${idx})" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${t.q}</span>
+                    <svg id="acc-icon-${idx}" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${idx === 0 ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div id="acc-body-${idx}" class="${idx === 0 ? '' : 'hidden'} px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80">
+                    ${t.a}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Personal Notes -->
+          <section class="p-5 rounded-2xl bg-white dark:bg-[#1e293b] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <label for="problem-notes" class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Personal Revision Notes
+              </label>
+              <span id="note-save-status" class="text-[11px] font-mono text-emerald-500 opacity-0 transition-opacity">Saved</span>
+            </div>
+            <textarea id="problem-notes" rows="3" oninput="saveNote('${prob.id}', this.value)" placeholder="Jot down edge cases, alternative locking ideas, or interview takeaways..." class="w-full p-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500 transition-all">${escapeHtml(savedNote)}</textarea>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderProgress();
+      renderSidebar();
+      renderMainContent();
+    }
+
+    // Initialize App
+    initTheme();
+    renderAll();
+  </script>
+</body>
+</html>
