@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 31637)
+Total output lines: 2506
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -57,6 +60,7 @@
   </div>
 
   <!-- Application Data & Logic -->
+  <script src="./multilang-solutions.js"></script>
   <script>
     // =========================================================================
     // 1. COMPLETE LLD DATASET (6 PATTERNS, 14 PROBLEMS)
@@ -1171,96 +1175,7 @@ final class TopicLog {
     }
 }
 
-public class InMemoryPubSub {
-    private final ConcurrentHashMap<String, TopicLog> topics = new ConcurrentHashMap<>();
-    private final ExecutorService workers = Executors.newCachedThreadPool();
-
-    public void createTopic(String name) {
-        topics.putIfAbsent(name, new TopicLog());
-    }
-
-    public long publish(String topicName, String payload) {
-        TopicLog topic = topics.get(topicName);
-        if (topic == null) throw new IllegalArgumentException("Unknown topic: " + topicName);
-        return topic.append(payload);
-    }
-
-    public AtomicLong subscribe(String topicName, Consumer<EventMessage> handler) {
-        TopicLog topic = topics.get(topicName);
-        if (topic == null) throw new IllegalArgumentException("Unknown topic: " + topicName);
-        AtomicLong offset = new AtomicLong(0);
-
-        workers.submit(() -> {
-            while (!Thread.currentThread().isInterrupted()) {
-                try {
-                    long current = offset.get();
-                    EventMessage msg = topic.awaitMessage(current);
-                    handler.accept(msg);
-                    offset.compareAndSet(current, current + 1);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                } catch (Exception ex) {
-                    // Dead-letter / retry policy hook so one bad message does not crash worker
-                }
-            }
-        });
-        return offset; // Caller can reset offset.set(0) for replay
-    }
-}`,
-            tradeoffs: [
-              {
-                q: 'Why use a pull-based offset log instead of pushing directly to listeners inside publish()?',
-                a: 'Direct push couples publisher latency to the slowest subscriber and breaks replayability. Offset-based pull isolates slow consumers and makes replay trivial.'
-              },
-              {
-                q: 'How do you bound memory in TopicLog?',
-                a: 'Use a retention window (ring buffer or segmented log) that evicts messages older than T or beyond maxCapacity, tracking baseOffset so subscribers detect lag overflow.'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 'chain-pipeline',
-        title: 'Chain of Responsibility & Pipeline',
-        subtitle: 'Composable Interceptors',
-        category: 'Behavioral',
-        coreIdea: 'Decouples the sender of a request from a dynamic sequence of processing stages (middleware/filters). Each handler inspects, enriches, or short-circuits the request before passing control to next(), enabling clean cross-cutting concerns like auth, rate limiting, tracing, and fraud scoring.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs><rect x="20" y="38" width="110" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="75" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Auth Filter</text><line x1="130" y1="60" x2="175" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="180" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="240" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Rate Limiter</text><line x1="300" y1="60" x2="345" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="350" y="38" width="125" height="44" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="412" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Telemetry</text><line x1="475" y1="60" x2="520" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="525" y="38" width="165" height="44" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/><text x="607" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Upstream Handler</text></svg>',
-        whenToUse: [
-          'HTTP API gateways, RPC interceptors, and servlet/Express-style middleware.',
-          'Multi-stage validation, enrichment, or fraud/risk scoring pipelines.',
-          'When both pre-processing (before downstream call) and post-processing (response logging/metrics) are needed.'
-        ],
-        antiPatterns: [
-          'Hardcoding handler order inside each handler (tight coupling).',
-          'Mutating shared handler instance fields across concurrent requests (handlers must be stateless!).',
-          'Swallowing exceptions silently mid-chain without recording which stage failed.'
-        ],
-        interviewSignals: [
-          'Onion model (pre-work -> await next() -> post-work) for latency timers and error boundaries.',
-          'Short-circuiting early (e.g., 401/429) without invoking downstream stages.',
-          'Typed RequestContext carrying correlation IDs, auth principals, and per-stage audit metadata.',
-          'Ordering cheap/fast filters (blocklist, rate limit) before expensive ones (ML scoring, DB lookups).'
-        ],
-        problems: [
-          {
-            id: 'api-gateway-pipeline',
-            title: 'API Gateway Request Pipeline',
-            level: 'Advanced',
-            tags: ['Middleware', 'Short-Circuiting', 'Telemetry', 'Onion Model'],
-            statement: 'Design an extensible API Gateway request pipeline supporting pluggable middleware for request tracing, JWT authentication, rate limiting, and upstream proxying with guaranteed post-processing metrics.',
-            functionalReqs: [
-              'Compose an ordered list of async middlewares wrapping a terminal route handler.',
-              'Allow any middleware to short-circuit and return an error response immediately.',
-              'Ensure telemetry middleware captures total latency and final status code even when downstream throws.'
-            ],
-            nonFunctionalReqs: [
-              'Middleware instances must be stateless and safe for concurrent requests.',
-              'Guard against buggy middleware calling next() multiple times.'
-            ],
-            coreIdea: 'Implement the Onion Pipeline pattern: compile the middleware array into an index-tracked dispatch(i) chain. Each middleware runs pre-processing, awaits next(), and runs post-processing inside try/finally so metrics and headers are always emitted.',
-            components: [
+public class I…1637 tokens truncated…mponents: [
               { name: 'GatewayContext', role: 'Per-request mutable envelope holding request, response, traceId, and authenticated principal.' },
               { name: 'Middleware', role: 'Function signature (ctx, next) => Promise<void>.' },
               { name: 'PipelineRunner', role: 'Compiles middlewares with a double-next() guard and executes the chain.' }
@@ -2029,12 +1944,21 @@ public class ConnectionPool {
       }
     ];
 
+    for (const pattern of LLD_DATA) {
+      for (const problem of pattern.problems) {
+        const originalLanguage = problem.language.toLowerCase() === 'typescript' ? 'typescript' : 'java';
+        problem.implementations = { [originalLanguage]: problem.code };
+        Object.assign(problem.implementations, window.LLD_LANGUAGE_PORTS[problem.id] || {});
+      }
+    }
+
     // =========================================================================
     // 2. APPLICATION STATE & PERSISTENCE
     // =========================================================================
     const STORAGE_KEYS = {
       REVISED: 'lld_hub_revised_v1',
-      NOTES: 'lld_hub_notes_v1'
+      NOTES: 'lld_hub_notes_v1',
+      LANGUAGE: 'lld_hub_language_v1'
     };
 
     function loadJsonSet(key) {
@@ -2055,13 +1979,21 @@ public class ConnectionPool {
       }
     }
 
+    const savedLanguage = (() => {
+      try {
+        const value = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
+        return ['java', 'cpp', 'python', 'typescript'].includes(value) ? value : 'java';
+      } catch (e) { return 'java'; }
+    })();
+
     const state = {
       selectedPatternId: LLD_DATA[0].id,
       selectedProblemId: null,
       activeTab: 'overview',
       searchQuery: '',
       revisedSet: loadJsonSet(STORAGE_KEYS.REVISED),
-      notesMap: loadJsonMap(STORAGE_KEYS.NOTES)
+      notesMap: loadJsonMap(STORAGE_KEYS.NOTES),
+      preferredLanguage: savedLanguage
     };
 
     const TOTAL_PROBLEMS = LLD_DATA.reduce((sum, p) => sum + p.problems.length, 0);
@@ -2165,7 +2097,10 @@ public class ConnectionPool {
       for (const pat of LLD_DATA) {
         const found = pat.problems.find(p => p.id === problemId);
         if (found) {
-          targetCode = found.code;
+          const lang = found.implementations[state.preferredLanguage]
+            ? state.preferredLanguage
+            : (found.language.toLowerCase() === 'typescript' ? 'typescript' : 'java');
+          targetCode = found.implementations[lang];
           break;
         }
       }
@@ -2185,6 +2120,12 @@ public class ConnectionPool {
       } finally {
         document.body.removeChild(ta);
       }
+    }
+
+    function setLldLanguage(language) {
+      state.preferredLanguage = language;
+      try { localStorage.setItem(STORAGE_KEYS.LANGUAGE, language); } catch (e) {}
+      renderMainContent();
     }
 
     function toggleAccordion(idx) {
@@ -2336,6 +2277,12 @@ public class ConnectionPool {
     function renderProblemDetail(pat, prob) {
       const isRev = state.revisedSet.has(prob.id);
       const savedNote = state.notesMap[prob.id] || '';
+      const activeLanguage = prob.implementations[state.preferredLanguage]
+        ? state.preferredLanguage
+        : (prob.language.toLowerCase() === 'typescript' ? 'typescript' : 'java');
+      const languageLabels = { java: 'Java', cpp: 'C++', python: 'Python', typescript: 'TypeScript' };
+      const implementation = prob.implementations[activeLanguage];
+      const languageOptions = ['java', 'cpp', 'python', ...(prob.implementations.typescript ? ['typescript'] : [])];
 
       return `
         <div class="max-w-5xl mx-auto space-y-6 animate-fade-in pb-12">
@@ -2408,14 +2355,19 @@ public class ConnectionPool {
                 <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
-                <span class="ml-2 text-xs font-mono font-semibold text-slate-300">${prob.language} — Production LLD Implementation</span>
+                <span class="ml-2 text-xs font-mono font-semibold text-slate-300">${languageLabels[activeLanguage]} — Production LLD Implementation</span>
               </div>
-              <button onclick="copyCode('${prob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 flex items-center gap-1.5 transition-colors">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                Copy Code
-              </button>
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 p-1 rounded-lg bg-slate-950 border border-slate-700">
+                  ${languageOptions.map(lang => `<button type="button" onclick="setLldLanguage('${lang}')" aria-pressed="${activeLanguage === lang}" class="px-2 py-1 rounded-md text-[11px] font-mono transition ${activeLanguage === lang ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">${languageLabels[lang]}</button>`).join('')}
+                </div>
+                <button onclick="copyCode('${prob.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 flex items-center gap-1.5 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copy Code
+                </button>
+              </div>
             </div>
-            <pre class="code-scroll p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-slate-200"><code>${escapeHtml(prob.code)}</code></pre>
+            <pre class="code-scroll p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-slate-200"><code>${escapeHtml(implementation)}</code></pre>
           </section>
 
           <!-- Key Trade-offs & Follow-ups -->
