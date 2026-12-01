@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 31637)
-Total output lines: 2506
-
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -1175,7 +1172,96 @@ final class TopicLog {
     }
 }
 
-public class I…1637 tokens truncated…mponents: [
+public class InMemoryPubSub {
+    private final ConcurrentHashMap<String, TopicLog> topics = new ConcurrentHashMap<>();
+    private final ExecutorService workers = Executors.newCachedThreadPool();
+
+    public void createTopic(String name) {
+        topics.putIfAbsent(name, new TopicLog());
+    }
+
+    public long publish(String topicName, String payload) {
+        TopicLog topic = topics.get(topicName);
+        if (topic == null) throw new IllegalArgumentException("Unknown topic: " + topicName);
+        return topic.append(payload);
+    }
+
+    public AtomicLong subscribe(String topicName, Consumer<EventMessage> handler) {
+        TopicLog topic = topics.get(topicName);
+        if (topic == null) throw new IllegalArgumentException("Unknown topic: " + topicName);
+        AtomicLong offset = new AtomicLong(0);
+
+        workers.submit(() -> {
+            while (!Thread.currentThread().isInterrupted()) {
+                try {
+                    long current = offset.get();
+                    EventMessage msg = topic.awaitMessage(current);
+                    handler.accept(msg);
+                    offset.compareAndSet(current, current + 1);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception ex) {
+                    // Dead-letter / retry policy hook so one bad message does not crash worker
+                }
+            }
+        });
+        return offset; // Caller can reset offset.set(0) for replay
+    }
+}`,
+            tradeoffs: [
+              {
+                q: 'Why use a pull-based offset log instead of pushing directly to listeners inside publish()?',
+                a: 'Direct push couples publisher latency to the slowest subscriber and breaks replayability. Offset-based pull isolates slow consumers and makes replay trivial.'
+              },
+              {
+                q: 'How do you bound memory in TopicLog?',
+                a: 'Use a retention window (ring buffer or segmented log) that evicts messages older than T or beyond maxCapacity, tracking baseOffset so subscribers detect lag overflow.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'chain-pipeline',
+        title: 'Chain of Responsibility & Pipeline',
+        subtitle: 'Composable Interceptors',
+        category: 'Behavioral',
+        coreIdea: 'Decouples the sender of a request from a dynamic sequence of processing stages (middleware/filters). Each handler inspects, enriches, or short-circuits the request before passing control to next(), enabling clean cross-cutting concerns like auth, rate limiting, tracing, and fraud scoring.',
+        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs><rect x="20" y="38" width="110" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="75" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Auth Filter</text><line x1="130" y1="60" x2="175" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="180" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="240" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Rate Limiter</text><line x1="300" y1="60" x2="345" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="350" y="38" width="125" height="44" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="412" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Telemetry</text><line x1="475" y1="60" x2="520" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="525" y="38" width="165" height="44" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/><text x="607" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Upstream Handler</text></svg>',
+        whenToUse: [
+          'HTTP API gateways, RPC interceptors, and servlet/Express-style middleware.',
+          'Multi-stage validation, enrichment, or fraud/risk scoring pipelines.',
+          'When both pre-processing (before downstream call) and post-processing (response logging/metrics) are needed.'
+        ],
+        antiPatterns: [
+          'Hardcoding handler order inside each handler (tight coupling).',
+          'Mutating shared handler instance fields across concurrent requests (handlers must be stateless!).',
+          'Swallowing exceptions silently mid-chain without recording which stage failed.'
+        ],
+        interviewSignals: [
+          'Onion model (pre-work -> await next() -> post-work) for latency timers and error boundaries.',
+          'Short-circuiting early (e.g., 401/429) without invoking downstream stages.',
+          'Typed RequestContext carrying correlation IDs, auth principals, and per-stage audit metadata.',
+          'Ordering cheap/fast filters (blocklist, rate limit) before expensive ones (ML scoring, DB lookups).'
+        ],
+        problems: [
+          {
+            id: 'api-gateway-pipeline',
+            title: 'API Gateway Request Pipeline',
+            level: 'Advanced',
+            tags: ['Middleware', 'Short-Circuiting', 'Telemetry', 'Onion Model'],
+            statement: 'Design an extensible API Gateway request pipeline supporting pluggable middleware for request tracing, JWT authentication, rate limiting, and upstream proxying with guaranteed post-processing metrics.',
+            functionalReqs: [
+              'Compose an ordered list of async middlewares wrapping a terminal route handler.',
+              'Allow any middleware to short-circuit and return an error response immediately.',
+              'Ensure telemetry middleware captures total latency and final status code even when downstream throws.'
+            ],
+            nonFunctionalReqs: [
+              'Middleware instances must be stateless and safe for concurrent requests.',
+              'Guard against buggy middleware calling next() multiple times.'
+            ],
+            coreIdea: 'Implement the Onion Pipeline pattern: compile the middleware array into an index-tracked dispatch(i) chain. Each middleware runs pre-processing, awaits next(), and runs post-processing inside try/finally so metrics and headers are always emitted.',
+            components: [
               { name: 'GatewayContext', role: 'Per-request mutable envelope holding request, response, traceId, and authenticated principal.' },
               { name: 'Middleware', role: 'Function signature (ctx, next) => Promise<void>.' },
               { name: 'PipelineRunner', role: 'Compiles middlewares with a double-next() guard and executes the chain.' }
