@@ -44,6 +44,7 @@
             <div class="flex items-center bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
               <button id="globalLangCpp" class="px-3 py-1.5 text-xs font-mono rounded-lg transition">C++ (STL)</button>
               <button id="globalLangPy" class="px-3 py-1.5 text-xs font-mono rounded-lg transition">Python</button>
+              <button id="globalLangJava" class="px-3 py-1.5 text-xs font-mono rounded-lg transition">Java</button>
             </div>
 
             <!-- Active Recall Toggle -->
@@ -74,6 +75,7 @@
     <span id="toastMsg">Copied to clipboard</span>
   </div>
 
+  <script src="./java-solutions.js"></script>
   <script>
     // =========================================================================
     // 1. COMPLETE 10-PATTERN / 50-PROBLEM DATASET
@@ -3170,6 +3172,13 @@ class Solution:
       }
     ];
 
+    for (const pattern of PATTERNS) {
+      pattern.templateJava = window.DSA_JAVA_TEMPLATES[pattern.id];
+      for (const problem of pattern.problems) {
+        problem.java = window.DSA_JAVA_SOLUTIONS[problem.id];
+      }
+    }
+
     // =========================================================================
     // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
     // =========================================================================
@@ -3187,7 +3196,7 @@ class Solution:
       searchQuery: '',
       mastered: new Set(),
       activeRecall: false,
-      preferredLang: 'cpp',          // 'cpp' | 'python'
+      preferredLang: 'cpp',          // 'cpp' | 'python' | 'java'
       selectedProblemId: null,
       revealedIds: new Set(),
     };
@@ -3198,7 +3207,7 @@ class Solution:
         if (Array.isArray(savedMastered)) state.mastered = new Set(savedMastered);
         state.activeRecall = localStorage.getItem(STORAGE_KEYS.RECALL) === 'true';
         const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
-        if (savedLang === 'cpp' || savedLang === 'python') state.preferredLang = savedLang;
+        if (savedLang === 'cpp' || savedLang === 'python' || savedLang === 'java') state.preferredLang = savedLang;
       } catch (e) {
         console.warn('localStorage read failed:', e);
       }
@@ -3215,7 +3224,7 @@ class Solution:
     }
 
     // =========================================================================
-    // 3. SELF-CONTAINED SYNTAX HIGHLIGHTER (C++ & PYTHON)
+    // 3. SELF-CONTAINED SYNTAX HIGHLIGHTER (C++, PYTHON & JAVA)
     // =========================================================================
     function escapeHtml(str) {
       return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -3226,6 +3235,17 @@ class Solution:
       if (lang === 'python') {
         const pyRe = /(#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(def|class|return|if|elif|else|for|while|in|not|and|or|from|import|as|nonlocal|break|continue|pass|None|True|False|lambda|yield)\b|\b(int|str|float|bool|list|dict|set|List|Optional|Tuple)\b|\b(\d+(?:\.\d+)?)\b/g;
         return escaped.replace(pyRe, (m, c, s, kw, ty, num) => {
+          if (c) return `<span class="tok-comment">${c}</span>`;
+          if (s) return `<span class="tok-string">${s}</span>`;
+          if (kw) return `<span class="tok-keyword">${kw}</span>`;
+          if (ty) return `<span class="tok-type">${ty}</span>`;
+          if (num) return `<span class="tok-number">${num}</span>`;
+          return m;
+        });
+      }
+      if (lang === 'java') {
+        const javaRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|\b(package|import|class|public|private|protected|static|final|return|if|else|for|while|do|switch|case|break|continue|new|this|super|extends|implements|interface|throw|throws|try|catch|finally|instanceof|true|false|null|void)\b|\b(byte|short|int|long|float|double|boolean|char|String|Integer|Long|List|ArrayList|Map|HashMap|Set|HashSet|Queue|Deque|PriorityQueue|TreeMap|TreeSet|Stack|Optional|Arrays|Collections|Comparator)\b|\b(\d+(?:L|\.\d+)?)/g;
+        return escaped.replace(javaRe, (m, c, s, kw, ty, num) => {
           if (c) return `<span class="tok-comment">${c}</span>`;
           if (s) return `<span class="tok-string">${s}</span>`;
           if (kw) return `<span class="tok-keyword">${kw}</span>`;
@@ -3342,7 +3362,7 @@ class Solution:
       document.getElementById('activeRecallToggle').checked = state.activeRecall;
 
       const languageClass = 'px-3 py-1.5 text-xs font-mono rounded-lg transition ';
-      for (const [id, language] of [['globalLangCpp', 'cpp'], ['globalLangPy', 'python']]) {
+      for (const [id, language] of [['globalLangCpp', 'cpp'], ['globalLangPy', 'python'], ['globalLangJava', 'java']]) {
         const button = document.getElementById(id);
         const active = state.preferredLang === language;
         button.className = languageClass + (active ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200');
@@ -3359,6 +3379,8 @@ class Solution:
     }
 
     function renderOverview(pattern) {
+      const templateCode = state.preferredLang === 'java' ? pattern.templateJava : pattern.templateCpp;
+      const templateLanguage = state.preferredLang === 'java' ? 'Java' : 'C++ STL';
       return `
         <div class="space-y-6">
           <section class="p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80">
@@ -3408,14 +3430,14 @@ class Solution:
           <section class="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 overflow-hidden">
             <div class="px-5 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">C++ STL</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">${templateLanguage}</span>
                 <span class="text-sm font-medium text-slate-800 dark:text-slate-200">Reusable Pattern Template</span>
               </div>
               <button id="copyTemplateBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
                 Copy Template
               </button>
             </div>
-            <pre class="p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono bg-slate-50 dark:bg-slate-950/90 bg-slate-950 text-slate-200"><code>${highlightCode(pattern.templateCpp, 'cpp')}</code></pre>
+            <pre class="p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono bg-slate-50 dark:bg-slate-950/90 bg-slate-950 text-slate-200"><code>${highlightCode(templateCode, state.preferredLang === 'java' ? 'java' : 'cpp')}</code></pre>
           </section>
 
           ${guidePracticeButton(pattern.problems.length, 'Problems', 'setPageTab')}
@@ -3494,7 +3516,7 @@ class Solution:
       const diffCls = pr.difficulty === 'Hard'
         ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20'
         : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20';
-      const codeText = state.preferredLang === 'cpp' ? pr.cpp : pr.python;
+      const codeText = state.preferredLang === 'cpp' ? pr.cpp : state.preferredLang === 'python' ? pr.python : (pr.java || '// Java solution not available yet.');
 
       return `
         <article id="card-${pr.id}" class="rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 overflow-hidden transition">
@@ -3518,7 +3540,7 @@ class Solution:
               ${isHidden ? `
                 <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-dashed border-slate-300 dark:border-slate-700 text-center">
                   <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">Active Recall Mode is ON</p>
-                  <p class="text-xs text-slate-500 dark:text-slate-500 mt-1 mb-4">Formulate the Core Idea, C++/Python solution, and follow-up before revealing.</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-500 mt-1 mb-4">Formulate the Core Idea, code solution, and follow-up before revealing.</p>
                   <button data-reveal-id="${pr.id}" class="reveal-btn px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition">
                     Reveal Answer
                   </button>
@@ -3533,8 +3555,8 @@ class Solution:
                 <!-- Solution Code -->
                 <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/90 overflow-hidden">
                   <div class="px-4 py-2.5 bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <span class="text-xs font-mono text-slate-700 dark:text-slate-300">${state.preferredLang === 'cpp' ? 'C++ (STL)' : 'Python 3'} Solution</span>
-                    <button data-copy-problem="${pr.id}" class="copy-code-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
+                    <span class="text-xs font-mono text-slate-700 dark:text-slate-300">${state.preferredLang === 'cpp' ? 'C++ (STL)' : state.preferredLang === 'python' ? 'Python 3' : 'Java'} Solution</span>
+                    <button data-copy-problem="${pr.id}" ${state.preferredLang === 'java' && !pr.java ? 'disabled title="Java solution not available yet"' : ''} class="copy-code-btn px-2.5 py-1 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed">
                       Copy Code
                     </button>
                   </div>
@@ -3559,7 +3581,8 @@ class Solution:
       if (state.activeTab === 'overview') {
         container.innerHTML = renderOverview(pattern);
         document.getElementById('copyTemplateBtn')?.addEventListener('click', () => {
-          copyTextToClipboard(pattern.templateCpp, 'C++ template copied');
+          const code = state.preferredLang === 'java' ? pattern.templateJava : pattern.templateCpp;
+          copyTextToClipboard(code, `${state.preferredLang === 'java' ? 'Java' : 'C++'} template copied`);
         });
       } else {
         const problem = pattern.problems.find(pr => pr.id === state.selectedProblemId);
@@ -3587,8 +3610,12 @@ class Solution:
           btn.addEventListener('click', () => {
             const pr = pattern.problems.find(x => x.id === btn.dataset.copyProblem);
             if (!pr) return;
-            const code = state.preferredLang === 'cpp' ? pr.cpp : pr.python;
-            copyTextToClipboard(code, `${state.preferredLang === 'cpp' ? 'C++' : 'Python'} solution copied`);
+            if (state.preferredLang === 'java' && !pr.java) {
+              showToast('Java solution not available yet');
+              return;
+            }
+            const code = state.preferredLang === 'cpp' ? pr.cpp : state.preferredLang === 'python' ? pr.python : pr.java;
+            copyTextToClipboard(code, `${state.preferredLang === 'cpp' ? 'C++' : state.preferredLang === 'python' ? 'Python' : 'Java'} solution copied`);
           });
         });
       }
@@ -3647,6 +3674,12 @@ class Solution:
       });
       document.getElementById('globalLangPy').addEventListener('click', () => {
         state.preferredLang = 'python';
+        savePersistedState();
+        renderHeader();
+        renderWorkspace();
+      });
+      document.getElementById('globalLangJava').addEventListener('click', () => {
+        state.preferredLang = 'java';
         savePersistedState();
         renderHeader();
         renderWorkspace();
