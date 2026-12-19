@@ -173,3 +173,47 @@ body.pattern-site { margin: 0; background: var(--page); color: var(--ink); font-
     transform: translate(-50%, -50%);
   }
 }
+.guide-preformatted {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+
+.guide-code {
+  margin: 0;
+  padding: 1rem clamp(.625rem, 2.5vw, 1.25rem);
+  overflow-x: auto;
+  background: #0b1120;
+  color: #e2e8f0;
+  font: .8125rem / 1.65 "JetBrains Mono", ui-monospace, monospace;
+  font-variant-ligatures: none;
+}
+
+.guide-code code {
+  display: block;
+  font: inherit;
+  font-variant-ligatures: inherit;
+  white-space: normal;
+}
+
+.guide-code-line {
+  --continuation-indent: min(calc(var(--source-indent) + 2ch), 35%);
+  display: block;
+  min-height: 1lh;
+  padding-inline-start: var(--continuation-indent);
+  text-indent: calc(-1 * var(--continuation-indent));
+  white-space: pre-wrap;
+}
+
+[data-copy-code]:disabled { opacity: .5; cursor: not-allowed; }
+.guide-token-comment { color: #94a3b8; font-style: italic; }
+.guide-token-keyword { color: #c4b5fd; }
+.guide-token-type { color: #67e8f9; }
+.guide-token-string { color: #86efac; }
+.guide-token-number { color: #fcd34d; }
+.guide-token-preprocessor { color: #f0abfc; }
+.guide-token-operator {
+  display: inline-block;
+  text-indent: 0;
+  white-space: nowrap;
+}
