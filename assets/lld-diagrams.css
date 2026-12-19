@@ -1,0 +1,15 @@
+.design-map { scroll-margin-top: 80px; container-type: inline-size; margin: 0; background: #0b1324; color: #e2e8f0; border-radius: 16px; overflow: hidden; font: 14px/1.55 Inter, sans-serif; }
+.design-map figcaption, .design-map h4 { padding: 18px 20px 0; color: white; font-size: 16px; font-weight: 700; }
+.design-map p { padding: 6px 20px 12px; color: #cbd5e1; }
+.design-pan { overflow-x: auto; border-block: 1px solid #26344c; }
+.design-pan svg { display: block; width: 100%; min-width: 790px; max-width: none; }
+.design-map details { padding: 12px 20px; color: #bfdbfe; }
+.design-map summary { cursor: pointer; }
+.design-map ul { padding: 8px 0 0 18px; list-style: disc; }
+.design-map dl { padding: 10px 20px 16px; }
+.design-map dl div { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 0; border-top: 1px solid #334155; }
+.design-map dt { color: #5eead4; font-weight: 600; flex: 0 0 150px; }
+.design-map dd { flex: 1 1 260px; }
+@container (max-width: 789px) {
+  .design-pan::before { content: "Scroll sideways to explore the diagram →"; display: block; padding: 10px 20px 0; color: #93c5fd; }
+}

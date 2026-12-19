@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../assets/theme.js"></script>
   <link rel="stylesheet" href="../assets/site.css" />
+  <link rel="stylesheet" href="../assets/lld-diagrams.css" />
   <style>
     /* Custom subtle scrollbars */
     ::-webkit-scrollbar {
@@ -49,6 +50,9 @@
     <main id="main-content" class="guide-main" tabindex="-1"></main>
   </div>
   <script src="../assets/site.js"></script>
+  <script src="../assets/design-map.js"></script>
+  <script src="../assets/lld-diagrams.js"></script>
+  <script src="../assets/lld-guides.js"></script>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-xl border border-slate-700/80">
@@ -69,7 +73,6 @@
         subtitle: 'Lifecycle & Determinism',
         category: 'Behavioral',
         coreIdea: 'Models an entity whose behavior and valid operations strictly depend on its current lifecycle state. In production systems, a State Machine is not just an OOP enum switch—it is a deterministic, auditable transition engine that guarantees invariants under concurrent mutations, idempotent retries, and partial failures.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs><rect x="20" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="80" y="65" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">CREATED</text><line x1="140" y1="60" x2="210" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr1)"/><text x="175" y="52" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Event</text><rect x="215" y="38" width="150" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="290" y="58" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Guard + CAS</text><text x="290" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Transition Table</text><line x1="365" y1="60" x2="435" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr1)"/><rect x="440" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="500" y="65" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">NEXT_STATE</text><line x1="560" y1="60" x2="610" y2="60" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr1)"/><rect x="615" y="38" width="90" height="44" rx="10" fill="#0f172a" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/><text x="660" y="58" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">Outbox /</text><text x="660" y="72" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">Audit Log</text></svg>',
         whenToUse: [
           'Entities with strict lifecycle rules (orders, payments, workflows, jobs, elevators).',
           'When invalid transitions must be rejected deterministically with clear error semantics.',
@@ -445,7 +448,6 @@ class ApprovalWorkflowInstance {
         subtitle: 'Extensibility & Rules',
         category: 'Behavioral',
         coreIdea: 'Encapsulates interchangeable algorithms or business policies behind a uniform interface so behavior can be selected, composed, or hot-swapped at runtime. In production systems, this evolves into a Policy Engine supporting per-tenant configuration, dynamic rule prioritization, and zero-downtime strategy rollouts.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/></marker></defs><rect x="20" y="38" width="130" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="85" y="65" fill="#e2e8f0" font-size="12" font-family="monospace" text-anchor="middle">Request Context</text><line x1="150" y1="60" x2="215" y2="60" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><rect x="220" y="34" width="150" height="52" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="295" y="57" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Policy Resolver</text><text x="295" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Tenant / Config</text><line x1="370" y1="48" x2="450" y2="26" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><line x1="370" y1="60" x2="450" y2="60" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><line x1="370" y1="72" x2="450" y2="94" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr2)"/><rect x="455" y="10" width="230" height="28" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/><text x="570" y="28" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Strategy A (Token Bucket)</text><rect x="455" y="46" width="230" height="28" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/><text x="570" y="64" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Strategy B (Sliding Window)</text><rect x="455" y="82" width="230" height="28" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/><text x="570" y="100" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Strategy C (Weighted / Custom)</text></svg>',
         whenToUse: [
           'Multiple interchangeable algorithms (rate limiting, routing, pricing, eviction, sorting).',
           'Per-tenant or per-route configurable behavior that changes without redeployment.',
@@ -817,7 +819,6 @@ public class L7LoadBalancer {
         subtitle: 'Safety & Contention',
         category: 'Concurrency',
         coreIdea: 'Coordinates safe, high-throughput access to shared mutable resources under heavy contention. Production LLD focuses on minimizing critical section scope, preventing deadlocks via lock ordering, choosing between optimistic vs. pessimistic locking, and bounding memory/backpressure.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/></marker></defs><rect x="20" y="18" width="110" height="32" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/><text x="75" y="38" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Thread 1</text><rect x="20" y="70" width="110" height="32" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.3"/><text x="75" y="90" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Thread 2</text><line x1="130" y1="34" x2="215" y2="54" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr3)"/><line x1="130" y1="86" x2="215" y2="66" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr3)"/><rect x="220" y="32" width="175" height="56" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="307" y="55" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Striped / Ordered</text><text x="307" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Lock Manager</text><line x1="395" y1="60" x2="465" y2="60" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr3)"/><rect x="470" y="32" width="220" height="56" rx="10" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/><text x="580" y="55" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Shared State (TTL / CAS)</text><text x="580" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Short Critical Section</text></svg>',
         whenToUse: [
           'Inventory/seat reservations where double-booking is unacceptable.',
           'High-throughput in-memory caches, rate limiters, and event brokers.',
@@ -1227,7 +1228,6 @@ public class InMemoryPubSub {
         subtitle: 'Composable Interceptors',
         category: 'Behavioral',
         coreIdea: 'Decouples the sender of a request from a dynamic sequence of processing stages (middleware/filters). Each handler inspects, enriches, or short-circuits the request before passing control to next(), enabling clean cross-cutting concerns like auth, rate limiting, tracing, and fraud scoring.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker></defs><rect x="20" y="38" width="110" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="75" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Auth Filter</text><line x1="130" y1="60" x2="175" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="180" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="240" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Rate Limiter</text><line x1="300" y1="60" x2="345" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="350" y="38" width="125" height="44" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="412" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Telemetry</text><line x1="475" y1="60" x2="520" y2="60" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr4)"/><rect x="525" y="38" width="165" height="44" rx="10" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/><text x="607" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Upstream Handler</text></svg>',
         whenToUse: [
           'HTTP API gateways, RPC interceptors, and servlet/Express-style middleware.',
           'Multi-stage validation, enrichment, or fraud/risk scoring pipelines.',
@@ -1472,7 +1472,6 @@ public class FraudDetectionPipeline {
         subtitle: 'Hierarchies & Transactions',
         category: 'Structural',
         coreIdea: 'Combines Composite (uniform tree hierarchies), Command (encapsulated reversible mutations), and Directed Acyclic Graphs (dependency propagation). Essential for designing editors, spreadsheets, file systems, and build/query engines.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker></defs><rect x="25" y="38" width="120" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="85" y="57" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Command</text><text x="85" y="72" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Execute / Undo</text><line x1="145" y1="60" x2="215" y2="60" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><circle cx="255" cy="60" r="22" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="255" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">A1</text><line x1="277" y1="52" x2="355" y2="32" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><line x1="277" y1="68" x2="355" y2="88" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><circle cx="380" cy="30" r="20" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="380" y="34" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">B1</text><circle cx="380" cy="90" r="20" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/><text x="380" y="94" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">C1</text><line x1="400" y1="36" x2="478" y2="54" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><line x1="400" y1="84" x2="478" y2="66" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr5)"/><circle cx="505" cy="60" r="22" fill="#0f172a" stroke="#34d399" stroke-width="1.5"/><text x="505" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">D1</text><text x="615" y="55" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">Topo-Sort</text><text x="615" y="71" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">No Glitch Eval</text></svg>',
         whenToUse: [
           'Tree-structured domains: file systems, UI component trees, org charts, nested permissions.',
           'Applications requiring multi-level Undo/Redo or transactional macro operations.',
@@ -1829,7 +1828,6 @@ public class InMemoryFileSystem {
         subtitle: 'Bounded Reuse & Safety',
         category: 'Creational',
         coreIdea: 'Manages a bounded pool of expensive, stateful resources (DB connections, gRPC channels, GPU contexts) across concurrent threads. Production pools enforce strict upper bounds, bounded wait timeouts, health validation on borrow/return, and leak detection.',
-        diagram: '<svg viewBox="0 0 720 120" class="w-full h-28" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/></marker></defs><rect x="20" y="38" width="125" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="82" y="64" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Caller Thread</text><line x1="145" y1="50" x2="225" y2="50" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr6)"/><text x="185" y="42" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">borrow(t)</text><line x1="225" y1="72" x2="145" y2="72" stroke="#818cf8" stroke-width="1.5" marker-end="url(#arr6)"/><text x="185" y="88" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">return()</text><rect x="230" y="26" width="220" height="68" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="340" y="52" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Bounded Pool (Idle Queue)</text><text x="340" y="70" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Condition Wait + MaxSize</text><line x1="450" y1="60" x2="520" y2="60" stroke="#34d399" stroke-width="1.5" marker-end="url(#arr6)"/><rect x="525" y="26" width="170" height="68" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/><text x="610" y="52" fill="#e2e8f0" font-size="11" font-family="monospace" text-anchor="middle">Validator &amp; Factory</text><text x="610" y="70" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">Evict Broken / Leaks</text></svg>',
         whenToUse: [
           'Database connection pools (HikariCP), socket pools, and thread/worker pools.',
           'Resources with high creation latency (TCP/TLS handshakes, auth) and strict server-side concurrency caps.'
@@ -2313,9 +2311,9 @@ public class ConnectionPool {
           <!-- Visual Architecture Diagram -->
           <section class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Architecture &amp; Flow</h3>
-            <div class="rounded-xl bg-slate-950 p-3 overflow-x-auto border border-slate-800">
-              ${pat.diagram}
-            </div>
+            ${renderDesign(pat.id)}
+            <h4 class="mt-4 mb-1 text-sm font-bold">Worked example</h4>
+            <p class="text-sm leading-relaxed">${escapeHtml(LLD_EXAMPLES[pat.id])}</p>
           </section>
 
           <!-- When to Use & Anti-Patterns -->
@@ -2420,6 +2418,8 @@ public class ConnectionPool {
             </div>
             <p class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">${prob.coreIdea}</p>
           </section>
+
+          ${renderSolutionFlow(prob.id)}
 
           <!-- Key Components / Interfaces -->
           <section>

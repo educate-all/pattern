@@ -274,7 +274,10 @@ function renderHldDiagram(id, title) {
 
   return `<div class="hld-diagram" role="group" aria-label="${escapeHtml(title)}">
     ${id === 'consistent-hashing' ? renderHashRing() : ''}
-    ${lanes}
+    ${id === 'consistent-hashing' || id === 'ch-1' ? renderQuorum(id) : renderDesignMap(id, HLD_TOPOLOGIES[id])}
+    <details><summary class="cursor-pointer text-sm font-semibold text-cyan-300">Request and recovery flows</summary>
+      <div class="grid gap-3 mt-3">${lanes}</div>
+    </details>
   </div>`;
 }
 
@@ -282,7 +285,12 @@ function formatHldDiagram(id) {
   const ring = id === 'consistent-hashing'
     ? 'Ring order: A (v0) → Key 1 → B (v0) → Key 2 → C (v0) → C (v1) → A (v0)\n\n'
     : '';
-  return ring + HLD_DIAGRAMS[id].map(([label, ...steps]) =>
+  const design = HLD_TOPOLOGIES[id];
+  const architecture = design ? design.title + "\n" + design.note + "\n" + design.edges.map(edge => {
+    const [a, b, ...label] = edge.split(" ");
+    return design.nodes[a].split("|")[0].replace(/^[+!?]/, "") + " → " + design.nodes[b].split("|")[0].replace(/^[+!?]/, "") + " (" + label.join(" ").replace(/ (bottom|left)$/, "") + ")";
+  }).join("\n") : quorumDescription;
+  return ring + architecture + "\n\n" + HLD_DIAGRAMS[id].map(([label, ...steps]) =>
     label + '\n' + steps.join(' → ')
   ).join('\n\n');
 }
